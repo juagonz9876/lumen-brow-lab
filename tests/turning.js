@@ -52,6 +52,7 @@ const VIEWS = {
   'Full view': async (g) => {
     await g.page.click('#zoomBtn');
     await g.wait(1000);
+    await g.page.waitForFunction(() => !window.game.camera.flight); // a busy computer can take longer
   }
 };
 

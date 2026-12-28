@@ -21,6 +21,8 @@ node tests/step-2-tweezers.js
 node tests/step-3-tools.js
 node tests/turning.js
 node tests/tool-feel.js
+node tests/step-4-scoring.js
+node tests/touch-and-pencil.js
 node tests/saves.js
 ```
 
@@ -32,6 +34,8 @@ Each check prints `ok` or `FAIL`. The last line shows the total.
 | `step-3-tools.js` | Wax, scissors, pencil and comb with mouse, touch and Apple Pencil, the shared history, the 200-hair limit, button sizes and drawing speed |
 | `turning.js` | Turning the screen both ways: brow size, brows in view, the button word, and strokes in progress. Set `SHOTS` to a folder to save pictures |
 | `tool-feel.js` | Long wax strips, scissors that face the cut, and combing in 8 directions |
+| `step-4-scoring.js` | Wishes, stars for made-up results, the reveal, the slider, Keep working, the saved picture, and sizes. Add `visits` or `scores` to run one half. Set `SHOTS` to a folder to save pictures |
+| `touch-and-pencil.js` | A finger the phone forgets to report, no page zoom, and tweezers, scissors and wax on pencil hairs with undo. It also shows that the version before had the first two problems |
 | `helpers.js` | Shared by the newer tests |
 | `saves.js` | Saves made by every earlier version still open in the current one |
 

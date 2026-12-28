@@ -36,6 +36,7 @@
       for (const side of SIDES) this.drawBrow(game, dpr, side, steady && view);
 
       camera.apply(ctx, dpr);
+      if (game.outlined) Brow.requests.draw(ctx, game.request, camera.scale);
       effects.drawMarks(ctx, Brow.palette.skins[look.skin].blush);
       tools.drawOnFace(ctx);
       effects.drawFlying(ctx);

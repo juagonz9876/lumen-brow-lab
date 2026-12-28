@@ -6,7 +6,7 @@
   <meta name="description" content="A cozy brow studio game. Relax, shape and style brows, one hair at a time.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8e3dc">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <canvas id="stage" aria-label="Your client, seated in the brow studio"></canvas>
@@ -18,6 +18,8 @@
 
   <button class="round mute" id="muteBtn" type="button" aria-label="Turn sound off"></button>
 
+  <button class="request" id="requestBtn" type="button" aria-pressed="true"></button>
+
   <p class="hint" id="hint" role="status"></p>
 
   <nav class="tray" id="tray" aria-label="Tools">
@@ -26,43 +28,77 @@
       <button class="round" id="undoBtn" type="button" aria-label="Undo" disabled></button>
       <button class="round" id="redoBtn" type="button" aria-label="Redo" disabled></button>
       <button class="btn btn-quiet" id="zoomBtn" type="button">Close-up</button>
-      <button class="btn btn-gold" id="newFaceBtn" type="button">New client</button>
+      <button class="btn btn-gold" id="doneBtn" type="button">Done</button>
     </div>
   </nav>
 
+  <div class="shine" aria-hidden="true"></div>
+
+  <section class="reveal" id="reveal" role="dialog" aria-modal="true" aria-labelledby="words" hidden>
+    <div class="card">
+      <div class="mirror" id="mirror" role="slider" tabindex="0" aria-label="Before and after"
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <canvas id="afterPicture"></canvas>
+        <canvas id="beforePicture"></canvas>
+        <span class="tag tag-before">Before</span>
+        <span class="tag tag-after">After</span>
+        <span class="handle" aria-hidden="true"></span>
+      </div>
+      <div class="result">
+        <div class="stars" id="stars" role="img"></div>
+        <p class="words" id="words" tabindex="-1"></p>
+        <p class="hint-line" id="hintLine"></p>
+        <div class="choices">
+          <button class="btn btn-quiet" id="photoBtn" type="button">Save picture</button>
+          <button class="btn btn-quiet" id="keepBtn" type="button">Keep working</button>
+          <button class="btn btn-gold" id="nextBtn" type="button">Next client</button>
+        </div>
+      </div>
+    </div>
+    <div class="sheet" id="sheet" hidden>
+      <p>Press and hold the picture to save it. On a computer, right-click it.</p>
+      <img id="sheetPicture" alt="Before and after picture">
+      <button class="btn btn-gold" id="closeSheetBtn" type="button">Close</button>
+    </div>
+  </section>
+
   <!-- Plain scripts, not ES modules: browsers block module imports on file:// pages.
        Raise ?v= with each release, so returning players never mix old and new files. -->
-  <script src="js/util.js?v=5"></script>
-  <script src="js/palette.js?v=5"></script>
-  <script src="js/icons.js?v=5"></script>
-  <script src="js/save.js?v=5"></script>
-  <script src="js/audio.js?v=5"></script>
-  <script src="js/toolsounds.js?v=5"></script>
-  <script src="js/history.js?v=5"></script>
-  <script src="js/looks.js?v=5"></script>
-  <script src="js/studio.js?v=5"></script>
-  <script src="js/hairstyle.js?v=5"></script>
-  <script src="js/eyes.js?v=5"></script>
-  <script src="js/mouth.js?v=5"></script>
-  <script src="js/face.js?v=5"></script>
-  <script src="js/browshape.js?v=5"></script>
-  <script src="js/hairs.js?v=5"></script>
-  <script src="js/mood.js?v=5"></script>
-  <script src="js/camera.js?v=5"></script>
-  <script src="js/effects.js?v=5"></script>
-  <script src="js/toolart.js?v=5"></script>
-  <script src="js/strand.js?v=5"></script>
-  <script src="js/tweezers.js?v=5"></script>
-  <script src="js/stroke.js?v=5"></script>
-  <script src="js/waxart.js?v=5"></script>
-  <script src="js/wax.js?v=5"></script>
-  <script src="js/scissors.js?v=5"></script>
-  <script src="js/browpencil.js?v=5"></script>
-  <script src="js/comb.js?v=5"></script>
-  <script src="js/tools.js?v=5"></script>
-  <script src="js/scene.js?v=5"></script>
-  <script src="js/input.js?v=5"></script>
-  <script src="js/ui.js?v=5"></script>
-  <script src="js/main.js?v=5"></script>
+  <script src="js/util.js?v=6"></script>
+  <script src="js/palette.js?v=6"></script>
+  <script src="js/icons.js?v=6"></script>
+  <script src="js/save.js?v=6"></script>
+  <script src="js/audio.js?v=6"></script>
+  <script src="js/toolsounds.js?v=6"></script>
+  <script src="js/history.js?v=6"></script>
+  <script src="js/looks.js?v=6"></script>
+  <script src="js/studio.js?v=6"></script>
+  <script src="js/hairstyle.js?v=6"></script>
+  <script src="js/eyes.js?v=6"></script>
+  <script src="js/mouth.js?v=6"></script>
+  <script src="js/face.js?v=6"></script>
+  <script src="js/browshape.js?v=6"></script>
+  <script src="js/hairs.js?v=6"></script>
+  <script src="js/requests.js?v=6"></script>
+  <script src="js/scoring.js?v=6"></script>
+  <script src="js/mood.js?v=6"></script>
+  <script src="js/camera.js?v=6"></script>
+  <script src="js/effects.js?v=6"></script>
+  <script src="js/toolart.js?v=6"></script>
+  <script src="js/strand.js?v=6"></script>
+  <script src="js/tweezers.js?v=6"></script>
+  <script src="js/stroke.js?v=6"></script>
+  <script src="js/waxart.js?v=6"></script>
+  <script src="js/wax.js?v=6"></script>
+  <script src="js/scissors.js?v=6"></script>
+  <script src="js/browpencil.js?v=6"></script>
+  <script src="js/comb.js?v=6"></script>
+  <script src="js/tools.js?v=6"></script>
+  <script src="js/scene.js?v=6"></script>
+  <script src="js/photo.js?v=6"></script>
+  <script src="js/reveal.js?v=6"></script>
+  <script src="js/input.js?v=6"></script>
+  <script src="js/ui.js?v=6"></script>
+  <script src="js/main.js?v=6"></script>
 </body>
 </html>

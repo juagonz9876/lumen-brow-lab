@@ -212,7 +212,7 @@ async function layout(browser) {
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(80);
-    const problems = await page.evaluate(() => [...document.querySelectorAll('button')].filter((el) => {
+    const problems = await page.evaluate(() => [...document.querySelectorAll('button')].filter((el) => !el.closest('[hidden]')).filter((el) => {
       const box = el.getBoundingClientRect();
       return el.scrollWidth > el.clientWidth + 1 || box.width < 44 || box.height < 44 || box.top < 0
         || box.left < 0 || box.right > innerWidth + 0.5 || box.bottom > innerHeight + 0.5;

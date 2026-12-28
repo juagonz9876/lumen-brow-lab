@@ -31,7 +31,10 @@
       const freeW = width - inset.left - inset.right;
       const freeH = height - inset.top - inset.bottom;
       const fit = (frame) => ({ x: frame.x, y: frame.y, scale: Math.min(freeW / frame.width, freeH / frame.height) });
-      if (this.view === 'free' && !this.chosen) this.chosen = { x: this.x, y: this.y, scale: this.scale, free: this.free };
+      if (this.view === 'free' && !this.chosen) {
+        const { x, y, scale } = this.flight ? this.flight.to : this; // still gliding back: keep where it was going
+        this.chosen = { x, y, scale, free: this.free };
+      }
       this.width = width;
       this.height = height;
       this.focusX = inset.left + freeW / 2;
@@ -94,6 +97,24 @@
       this.view = view;
       const to = view === 'near' ? this.near : this.home;
       this.flight = { from: { x: this.x, y: this.y, scale: this.scale }, to, time: 0, seconds };
+    }
+
+    /** Remembers the view, so the player can come back to it after the reveal. */
+    keepPlace() {
+      const { view, x, y, scale, width, height } = this;
+      return { view, x, y, scale, width, height };
+    }
+
+    /** Glides back to a kept view. If the screen turned since, it goes to the brows instead. */
+    returnTo(place, seconds) {
+      const isSame = place.width === this.width && place.height === this.height;
+      if (place.view !== 'free' || !isSame) {
+        this.flyTo(place.view === 'home' ? 'home' : 'near', seconds);
+        return;
+      }
+      this.flyTo('near', seconds);
+      this.view = 'free';
+      this.flight.to = { x: place.x, y: place.y, scale: place.scale };
     }
 
     update(dt) {

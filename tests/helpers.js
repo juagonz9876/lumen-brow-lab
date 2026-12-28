@@ -70,12 +70,12 @@ function spy() {
   };
 }
 
-async function open(browser, kind, screen = SCREENS[kind]) {
+async function open(browser, kind, screen = SCREENS[kind], address = PAGE) {
   const context = await browser.newContext(screen);
   const page = await context.newPage();
   page.on('pageerror', (error) => check(false, `${kind}: page error: ${error.message}`));
   await page.addInitScript(spy);
-  await page.goto(PAGE);
+  await page.goto(address);
   await page.waitForTimeout(1700); // the opening zoom
   await page.waitForFunction(() => !window.game.camera.flight); // a busy computer can take longer
   const devtools = await context.newCDPSession(page);

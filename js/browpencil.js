@@ -6,7 +6,7 @@
   const LIMIT = 200; // drawn hairs per brow, so older phones stay smooth
   const SPACING = 1.5; // face units between hairs along a stroke
   const FADE = 0.22; // seconds for a new hair to appear
-  const FULL = 'This brow is lovely and full. Undo a stroke to draw more.';
+  const FULL = 'This brow is lovely and full. Undo a stroke or pull a few hairs to draw more.';
 
   class BrowPencil extends StrokeTool {
     constructor(game) {

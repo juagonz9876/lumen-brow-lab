@@ -18,13 +18,16 @@
     });
     $('undoBtn').innerHTML = icons.undo;
     $('redoBtn').innerHTML = icons.redo;
-    for (const id of ['undo', 'redo', 'mute', 'zoom', 'newFace']) {
+    for (const id of ['undo', 'redo', 'mute', 'zoom', 'done', 'request']) {
       $(`${id}Btn`).addEventListener('click', (e) => {
         bounce(e.currentTarget);
         on[id]();
       });
     }
-    document.addEventListener('contextmenu', (e) => e.preventDefault());
+    $('stars').innerHTML = icons.star.repeat(5);
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.id !== 'sheetPicture') e.preventDefault(); // that menu is how the picture is saved
+    });
   }
 
   function bounce(el) {
@@ -54,6 +57,13 @@
     $('zoomBtn').textContent = isNear ? 'Full view' : 'Close-up';
   }
 
+  /** The client's wish. The card also shows or hides the outline. */
+  function setRequest(text, isShown) {
+    $('requestBtn').innerHTML = `${isShown ? icons.shown : icons.hidden}<span>${text}</span>`;
+    $('requestBtn').setAttribute('aria-pressed', String(isShown));
+    $('requestBtn').setAttribute('aria-label', `The wish: ${text}. ${isShown ? 'Hide' : 'Show'} the outline`);
+  }
+
   /** Shows a short tip above the tray. Pass an empty string to hide it. */
   function hint(text) {
     if (text) $('hint').textContent = text;
@@ -72,5 +82,5 @@
     };
   }
 
-  Brow.ui = { build, setTool, setHistory, setMuted, setZoomed, hint, inset };
+  Brow.ui = { build, setTool, setHistory, setMuted, setZoomed, setRequest, hint, inset };
 })(window.Brow = window.Brow || {});

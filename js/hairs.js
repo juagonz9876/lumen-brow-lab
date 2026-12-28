@@ -66,6 +66,7 @@
         hair.x = -hair.x;
         hair.angle = Math.PI - hair.angle;
       }
+      hair.grows = hair.angle; // the comb turns `angle`, never this
       list.push(hair);
     }
     return list;
@@ -84,9 +85,11 @@
     const angle = growthAngle(t, v, p.slope) + (Math.random() - 0.5) * 0.24;
     const length = lerp(8.6, 6.4, t) * lerp(0.85, 1.1, Math.random());
     const tone = Math.floor(Math.random() * 3);
+    const own = side < 0 ? Math.PI - angle : angle;
     return {
       x, y, length, tone, side,
-      angle: side < 0 ? Math.PI - angle : angle,
+      angle: own,
+      grows: own,
       thickness: lerp(0.46, 0.64, Math.random()),
       bend: length * 0.12,
       full: length,
@@ -182,7 +185,7 @@
       let best = null;
       let bestScore = reach;
       for (const hair of this.sides[x < 0 ? -1 : 1]) {
-        if (hair.state !== STATE.GROWN) continue;
+        if (!isVisible(hair)) continue;
         const score = distanceTo(hair, x, y) * (hair.stray ? 0.8 : 1);
         if (score < bestScore) {
           best = hair;
@@ -214,10 +217,10 @@
       return found;
     }
 
-    /** Growing hairs with their root end under a piece of wax from a to b. */
+    /** Visible hairs with their root end under a piece of wax from a to b. */
     under(a, b, half) {
       const { toSegment } = Brow.stroke;
-      const isUnder = (hair) => hair.state === STATE.GROWN && toSegment({
+      const isUnder = (hair) => isVisible(hair) && toSegment({
         x: hair.x + Math.cos(hair.angle) * hair.length * 0.3,
         y: hair.y + Math.sin(hair.angle) * hair.length * 0.3
       }, a, b).distance < half;
@@ -244,10 +247,10 @@
       }
     }
 
-    /** Clears away pencil hairs that were undone and can no longer be redone. */
+    /** Clears away pencil strokes that were undone and can no longer be redone. Plucked ones stay for undo. */
     forgetUndrawn() {
       for (const side of [-1, 1]) {
-        this.sides[side] = this.sides[side].filter((hair) => !hair.drawn || hair.state === STATE.DRAWN);
+        this.sides[side] = this.sides[side].filter((hair) => !hair.drawn || hair.state !== STATE.DORMANT);
       }
     }
   }

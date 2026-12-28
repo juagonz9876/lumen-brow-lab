@@ -23,10 +23,21 @@ and open `http://<your computer's address>:8000` on the device.
 - **Tweezers:** press on a hair and pull it away. Let go early and it springs back.
 - **Wax:** drag to spread a strip, as long as you like. Lift, let it set for a second, then press it and pull.
 - **Scissors:** drag across the tips to trim them.
-- **Pencil:** draw short strokes to fill gaps, up to 200 hairs in each brow.
+- **Pencil:** draw short strokes to fill gaps, up to 200 hairs in each brow. The other tools work on these hairs too.
 - **Comb:** drag through a brow. The hairs follow the way you brush, in any direction.
 - **Look closer:** pinch, or use the scroll wheel. Move with two fingers, a right-click drag, or the Move tool.
 - **Undo and redo:** use the arrow buttons, or Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z. All tools share one history, newest first.
+
+- **The wish:** each client asks for something, such as a soft natural arch. The dashed outline shows it. Tap the card to hide or show it.
+- **Done:** see your stars and drag the slider to compare before and after. Then save the picture, keep working, or meet the next client.
+
+### How the stars work
+
+- Half is the shape: how well hairs fill the outline.
+- A quarter is symmetry: how well the two brows match.
+- A quarter is cleanliness: how few hairs sit outside the outline.
+
+Combing, time and undo never change the stars. Every client gives at least one star.
 
 ## Files
 
@@ -50,6 +61,9 @@ and open `http://<your computer's address>:8000` on the device.
 | `js/hairs.js`, `js/browshape.js` | Growing and drawing 600 hairs per brow |
 | `js/face.js`, `js/eyes.js`, `js/mouth.js`, `js/hairstyle.js` | The client |
 | `js/mood.js` | Relaxed, wincing and happy, plus blinking and gaze |
+| `js/requests.js` | The wish of each client and its outline |
+| `js/scoring.js` | Turns the finished brows into stars |
+| `js/reveal.js`, `js/photo.js` | Stars, before and after slider, and the picture to save |
 | `js/looks.js`, `js/palette.js` | Face and eye shapes, and all colors |
 | `js/studio.js` | The studio background |
 | `js/util.js` | Shared maths and drawing helpers |
@@ -62,6 +76,6 @@ browsers refuse to load modules when a page is opened straight from a folder.
 - [x] 1. Face and hair rendering
 - [x] 2. Tweezers with sound and undo
 - [x] 3. Wax, scissors, pencil and comb
-- [ ] 4. Scoring and reveal
+- [x] 4. Scoring and reveal
 - [ ] 5. Clients, coins and shop
 - [ ] 6. Responsive and touch polish

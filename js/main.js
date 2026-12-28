@@ -20,6 +20,8 @@
     history: new Brow.history.History(onHistory),
     look: null,
     brows: null,
+    request: null,
+    outlined: true, // the target outline is on the face
     tools: null,
     say
   };
@@ -31,6 +33,9 @@
   let dirty = true;
   let last = 0;
   let hintTimer = 0;
+  let showsOutline = true; // the player's choice
+  let before = []; // the hairs this client arrived with
+  let place = null; // the view to come back to after the reveal
 
   function onHistory(state) {
     ui.setHistory(state);
@@ -51,8 +56,17 @@
     if (game.tools) game.tools.clear();
     game.look = Brow.looks.randomLook(seed);
     game.brows = new Brow.hairs.Brows(game.look);
+    game.request = Brow.requests.forLook(game.look);
+    before = Brow.photo.remember(game.brows);
+    setOutline(showsOutline);
     history.clear();
     mood.set('relaxed');
+    dirty = true;
+  }
+
+  function setOutline(isShown) {
+    showsOutline = game.outlined = isShown;
+    ui.setRequest(game.request.text, isShown);
     dirty = true;
   }
 
@@ -84,6 +98,7 @@
     canvas.height = Math.round(height * dpr);
     camera.resize(width, height, ui.inset(), browEdges());
     ui.setZoomed(isNear());
+    reveal.resize();
     dirty = scene.draw(game, dpr); // straight away, because resizing clears the canvas
   }
 
@@ -131,6 +146,7 @@
   };
 
   function chooseTool(id) {
+    fingers.forget();
     game.tools.select(id);
     ui.setTool(id);
     audio.tap();
@@ -138,6 +154,7 @@
   }
 
   function travel(direction) {
+    if (reveal.isOpen) return;
     game.tools[direction]();
     dirty = true;
   }
@@ -157,13 +174,52 @@
       ui.setZoomed(!goHome);
       audio.tap();
     },
-    newFace() {
-      seat(Math.floor(Math.random() * 1e9));
+    request() {
+      setOutline(!showsOutline);
       audio.tap();
+    },
+    done() {
+      if (reveal.isOpen) return;
+      game.tools.rest();
+      audio.tap();
+      if (game.tools.tools.wax.strip) {
+        say('Peel the wax first, or undo it.', 2.5);
+        return;
+      }
+      clearTimeout(hintTimer);
+      hintTimer = 0;
+      ui.hint('');
+      place = camera.keepPlace();
+      game.outlined = false;
+      mood.winceLeft = 0;
+      mood.set('happy');
+      mood.lookAt(0, 0);
+      camera.flyTo('home', 0.8);
+      reveal.open(before);
+      dirty = true;
     }
   });
 
-  Brow.input.attach(canvas, {
+  const reveal = new Brow.reveal.Reveal(game, {
+    /** Back to the same brows, with every undo still there. */
+    keep() {
+      reveal.close();
+      audio.tap();
+      setOutline(showsOutline);
+      mood.set('relaxed');
+      camera.returnTo(place, 0.7);
+      ui.setZoomed(place.view !== 'home');
+    },
+    next() {
+      reveal.close();
+      audio.tap();
+      seat(Math.floor(Math.random() * 1e9));
+      camera.flyTo('near', 1.1);
+      ui.setZoomed(true);
+    }
+  });
+
+  const fingers = Brow.input.attach(canvas, {
     hasTool: () => Boolean(game.tools.current),
     down: toTool('down'),
     move: toTool('move'),
@@ -187,6 +243,7 @@
     window.addEventListener(name, audio.unlock, { capture: true, passive: true });
   }
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && reveal.isOpen) reveal.back();
     if (!(e.ctrlKey || e.metaKey)) return;
     const key = e.key.toLowerCase();
     if (key !== 'z' && key !== 'y') return;

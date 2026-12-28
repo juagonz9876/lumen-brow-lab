@@ -169,7 +169,7 @@
       const { peel, strip } = this;
       const { brows, effects, history, mood, audio, camera } = this.game;
       const unit = 1 / camera.scale;
-      const hairs = Array.from(strip.hairs).filter((hair) => hair.state === STATE.GROWN);
+      const hairs = Array.from(strip.hairs).filter((hair) => hair.state !== STATE.PLUCKED);
       const every = Math.max(1, hairs.length / SHOW_FLYING);
       for (let i = 0; i < hairs.length; i += every) {
         effects.fly(Object.assign({}, hairs[Math.floor(i)]), peel.dx, peel.dy, unit);
@@ -206,7 +206,7 @@
     // --- Every frame ---
 
     findPreview() {
-      return this.strip ? [] : this.game.brows.near(this.spot(), this.spot(), this.radius).filter((h) => !h.drawn);
+      return this.strip ? [] : this.game.brows.near(this.spot(), this.spot(), this.radius);
     }
 
     update(dt) {

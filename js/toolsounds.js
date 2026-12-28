@@ -58,12 +58,20 @@
     [1319, 1568, 2093].forEach((pitch, i) => tone('sine', pitch, pitch, 0.045, 0.2, 0.004, i * 0.05));
   }
 
+  /** One bell per star, each a step higher. */
+  function star(index) {
+    const pitch = [784, 880, 988, 1175, 1568][index];
+    tone('sine', pitch, pitch, 0.14, 0.5);
+    tone('sine', pitch * 2.01, pitch * 2, 0.04, 0.34);
+  }
+
   Object.assign(Brow.audio, {
     rub,
     snip: when(snip),
     rip: when(rip),
     ready: when(ready),
     sparkle: when(sparkle),
+    star: when(star),
     squish: when(() => {
       puff(380, 0.3, 0.12);
       tone('sine', 210, 150, 0.12, 0.12, 0.01);

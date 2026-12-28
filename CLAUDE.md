@@ -174,14 +174,22 @@ Update this section with every version.
 | Step 3: wax, scissors, pencil, comb | `d27b458` | Approved by the owner after a phone test. |
 | Turning: brows keep their size | `75431e4` | Approved by the owner. |
 | Feedback notes (this file) | `dae432a` | Approved by the owner. The game did not change. |
-| Tool feel: wax, scissors, comb | This commit | The owner approved the plan first. It came from a tester's feedback. |
+| Tool feel: wax, scissors, comb | `ddeceda` | Approved by the owner. It came from a tester's feedback. |
+| Step 4: scoring and reveal | This commit | The owner approved the plan first. |
 
-- Steps 4 to 6 have not started.
+- Steps 5 and 6 have not started.
 - All tools share one undo history, newest first. One stroke or one peel is one undo.
-- The brow pencil stops at 200 hairs per brow, with a kind message. Its hairs come off only with undo.
+- The brow pencil stops at 200 hairs per brow, with a kind message. Tweezers, scissors, wax and comb work on pencil hairs like on real ones. Removing some makes room for new ones.
 - One wax strip at a time, with no length limit. Pressing it before it sets pulls nothing.
 - The scissors face the cut. While cutting, they are see-through behind the tips, so hairs stay in view.
-- The comb brushes any way. In step 4, score where hairs grow and how long they are, not which way they point.
+- The comb brushes any way. The score uses where hairs grow and how long they are, never which way they point (`hair.grows`, not `hair.angle`).
+- Stars: half shape, a quarter symmetry, a quarter cleanliness. The limits are at the top of `js/scoring.js`. Untouched brows get 2 or 3 stars. Always at least 1.
+- Each kind of brow has one wish and one outline, in `js/requests.js`. The outline starts visible, and a tap on the card hides it. This choice is not saved.
+- "Done" took the place of "New client". A new client is now 2 taps: "Done", then "Next client". If wax is on, "Done" asks to peel it first.
+- "Keep working" brings back the same view and every undo.
+- "Save picture" opens the share sheet on phones and downloads on computers. Where a page may not save files, such as the private test link, it shows the picture to press and hold.
+- Phones sometimes never report a lifted finger. `js/input.js` drops such lost fingers, so tools never get stuck. Test: `tests/touch-and-pencil.js`.
+- A pinch on the tray or a card never zooms the page. Only the face zooms.
 - After a pinch or move, the brows keep their size when the screen turns. The close-up and "Full view" still refit. The owner does not want a closer start sideways.
 - Turning in the middle of a stroke finishes that stroke.
 - Tests are in `tests/`. `tests/README.md` says how to run them. Add each new version to the list in `tests/saves.js`.

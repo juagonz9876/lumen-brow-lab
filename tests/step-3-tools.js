@@ -10,6 +10,12 @@ const THROUGH = [[-108, -50], [-34, -50], [-34, -58], [-108, -58]];
 const GAP = [[-70, -75], [-55, -75]];
 const SIZES = [[390, 760], [320, 568], [360, 640], [820, 1180], [844, 390], [667, 375], [568, 320], [1180, 820], [1920, 1080]];
 
+/** Waits for the strip to set: about a second, or longer on a busy computer. */
+async function untilSet(g) {
+  await g.wait(1100);
+  await g.page.waitForFunction(() => window.game.tools.tools.wax.strip.set >= 1, null, { timeout: 5000 }).catch(() => {});
+}
+
 async function wax(g, kind) {
   const start = await g.face();
   await g.choose('wax');
@@ -23,7 +29,7 @@ async function wax(g, kind) {
   s = await g.state();
   check(s.strip && s.plucked === 0 && /Almost set/.test(s.hint), `${kind}: pressing before it sets pulls nothing, with a kind hint`);
   await g.send('up', at.x, at.y);
-  await g.wait(1100);
+  await untilSet(g);
   s = await g.state();
   check(s.strip && s.set === 1 && s.plucked === 0, `${kind}: it still sets after an early press`);
 
@@ -168,7 +174,13 @@ async function safety(browser) {
   await g.drag([[60, -44], [100, -44]]);
   check(/Peel this strip first/.test((await g.state()).hint), 'wax: only one strip at a time');
   await g.wait(1000);
-  await g.page.click('#newFaceBtn');
+  await g.page.click('#doneBtn');
+  s = await g.state();
+  check(s.strip && /Peel the wax first/.test(s.hint) && await g.page.isHidden('#reveal'), 'done: asks to peel the wax first');
+  await g.undo();
+  await g.page.click('#doneBtn');
+  await g.page.click('#nextBtn');
+  await g.page.waitForFunction(() => !window.game.camera.flight);
   s = await g.state();
   check(!s.strip && s.done === 0, 'new client: no wax or history left over');
 
@@ -178,12 +190,14 @@ async function safety(browser) {
   const { drawn } = await g.state();
   await g.choose('wax');
   await g.drag([[-80, -75], [-45, -75]]);
-  await g.wait(1100);
+  await untilSet(g);
   const p = await g.drag([[-62, -75]], { keep: true });
   for (let i = 1; i <= 6; i++) await g.send('move', p.x + i * 14, p.y + i * 14);
   await g.send('up');
   s = await g.state();
-  check(!s.strip && s.drawn === drawn, 'wax: pencil hairs stay after a peel');
+  check(!s.strip && s.drawn < drawn, 'wax: a peel takes pencil hairs too');
+  await g.undo();
+  check((await g.state()).drawn === drawn, 'wax: one undo brings them back');
 
   await g.choose('wax');
   await g.drag(BELOW);
@@ -201,7 +215,7 @@ async function layout(browser) {
     await g.page.setViewportSize({ width, height });
     await g.wait(80);
     const { problems, smallest, count } = await g.page.evaluate(() => {
-      const boxes = [...document.querySelectorAll('button')].map((el) => ({ el, id: el.dataset.id || el.id, box: el.getBoundingClientRect() }));
+      const boxes = [...document.querySelectorAll('button')].filter((el) => !el.closest('[hidden]')).map((el) => ({ el, id: el.dataset.id || el.id, box: el.getBoundingClientRect() }));
       const bad = boxes.filter(({ el, box }) => {
         const label = el.querySelector('.item-label');
         return el.scrollWidth > el.clientWidth + 1 || (label && label.getBoundingClientRect().width > box.width)
@@ -214,7 +228,7 @@ async function layout(browser) {
       }));
       return { problems: bad, count: boxes.length, smallest: Math.min(...boxes.map(({ box }) => Math.min(box.width, box.height))) };
     });
-    check(!problems.length && count === 11, `layout: all ${count} buttons fit at ${width} x ${height}, smallest side ${smallest.toFixed(0)}px ${problems.join()}`);
+    check(!problems.length && count === 12, `layout: all ${count} buttons fit at ${width} x ${height}, smallest side ${smallest.toFixed(0)}px ${problems.join()}`);
   }
 }
 

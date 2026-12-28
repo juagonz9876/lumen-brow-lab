@@ -30,7 +30,6 @@
       const steps = Math.min(24, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / (this.radius * 0.5)) || 1);
       let cuts = 0;
       for (const hair of brows.near(from, to, this.radius + 2)) { // trim() checks exactly
-        if (hair.drawn) continue;
         const old = hair.length;
         for (let i = 1; i <= steps; i++) {
           this.trim(hair, { x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps });
@@ -66,10 +65,6 @@
         Object.assign(hair, before);
         this.game.brows.changed(hair.side);
       });
-    }
-
-    findPreview() {
-      return super.findPreview().filter((hair) => !hair.drawn);
     }
 
     update(dt) {
