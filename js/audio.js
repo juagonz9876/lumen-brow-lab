@@ -19,7 +19,7 @@
       master = ctx.createGain();
       master.gain.value = muted ? 0 : 0.8;
       master.connect(ctx.destination);
-      noise = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate);
+      noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const samples = noise.getChannelData(0);
       for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
     }
@@ -29,8 +29,8 @@
   const ready = () => ctx && ctx.state === 'running';
 
   /** A gain that rises quickly to `peak`, then fades out over `length` seconds. */
-  function envelope(peak, length, attack) {
-    const now = ctx.currentTime;
+  function envelope(peak, length, attack, delay = 0) {
+    const now = ctx.currentTime + delay;
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(peak, now + attack);
@@ -39,26 +39,46 @@
     return gain;
   }
 
-  function tone(type, from, to, peak, length, attack = 0.004) {
+  function tone(type, from, to, peak, length, attack = 0.004, delay = 0) {
+    const start = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     osc.type = type;
-    osc.frequency.setValueAtTime(from, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(to, ctx.currentTime + length * 0.7);
-    osc.connect(envelope(peak, length, attack));
-    osc.start();
-    osc.stop(ctx.currentTime + length + 0.02);
+    osc.frequency.setValueAtTime(from, start);
+    osc.frequency.exponentialRampToValueAtTime(to, start + length * 0.7);
+    osc.connect(envelope(peak, length, attack, delay));
+    osc.start(start);
+    osc.stop(start + length + 0.02);
   }
 
-  function puff(frequency, peak, length) {
+  /** A short burst of noise. With `sweep`, its pitch slides to that frequency. */
+  function puff(frequency, peak, length, delay = 0, sweep = 0) {
+    const start = ctx.currentTime + delay;
     const source = ctx.createBufferSource();
     const filter = ctx.createBiquadFilter();
     source.buffer = noise;
     filter.type = 'bandpass';
-    filter.frequency.value = frequency;
+    filter.frequency.setValueAtTime(frequency, start);
+    if (sweep) filter.frequency.exponentialRampToValueAtTime(sweep, start + length);
     filter.Q.value = 1.2;
-    source.connect(filter).connect(envelope(peak, length, 0.002));
-    source.start(0, Math.random() * 0.1);
-    source.stop(ctx.currentTime + length + 0.02);
+    source.connect(filter).connect(envelope(peak, length, 0.002, delay));
+    source.start(start, Math.random() * 0.5);
+    source.stop(start + length + 0.02);
+  }
+
+  /** Endless soft noise through a filter, silent until its gain is raised. */
+  function noiseLoop({ type, frequency, q }) {
+    const source = ctx.createBufferSource();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    source.buffer = noise;
+    source.loop = true;
+    filter.type = type;
+    filter.frequency.value = frequency;
+    filter.Q.value = q;
+    gain.gain.value = 0;
+    source.connect(filter).connect(gain).connect(master);
+    source.start();
+    return { source, gain };
   }
 
   function pluck() {
@@ -137,6 +157,7 @@
   });
 
   Brow.audio = {
-    unlock, pluck, grab, release, tap, undo, tension, setMuted, isMuted: () => muted
+    unlock, pluck, grab, release, tap, undo, tension, setMuted, isMuted: () => muted,
+    kit: { ready, tone, puff, noiseLoop, now: () => ctx.currentTime }
   };
 })(window.Brow = window.Brow || {});

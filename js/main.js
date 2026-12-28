@@ -20,7 +20,8 @@
     history: new Brow.history.History(onHistory),
     look: null,
     brows: null,
-    tools: null
+    tools: null,
+    say
   };
   const { camera, mood, effects, history } = game;
 
@@ -29,14 +30,25 @@
   let slowFrames = 0;
   let dirty = true;
   let last = 0;
+  let hintTimer = 0;
 
   function onHistory(state) {
     ui.setHistory(state);
-    if (state.done.length) ui.hint('');
+    if (state.done.length && !hintTimer) ui.hint('');
+  }
+
+  /** Shows a kind word for a few seconds. */
+  function say(text, seconds) {
+    clearTimeout(hintTimer);
+    ui.hint(text);
+    hintTimer = setTimeout(() => {
+      hintTimer = 0;
+      ui.hint('');
+    }, seconds * 1000);
   }
 
   function seat(seed) {
-    if (game.tools) game.tools.rest();
+    if (game.tools) game.tools.clear();
     game.look = Brow.looks.randomLook(seed);
     game.brows = new Brow.hairs.Brows(game.look);
     history.clear();
@@ -77,6 +89,8 @@
     const working = game.tools.update(dt);
     busy = flying || feeling || sparkling || working || dirty;
     if (busy) dirty = scene.draw(game, dpr);
+    const { x, y } = effects.offset;
+    canvas.style.transform = x || y ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` : '';
     requestAnimationFrame(frame);
   }
 
@@ -89,9 +103,11 @@
   const toTool = (name) => (p, kind) => {
     const tool = game.tools.current;
     if (!tool) return;
-    tool[name](p, kind);
+    if (name === 'down') game.tools.down(p, kind);
+    else tool[name](p, kind);
     if (p) lookToward(p);
-    if (name === 'down' && !history.done.length && !history.undone.length) ui.hint(HINTS[kind] || HINTS.mouse);
+    const isFirst = name === 'down' && game.tools.id === 'tweezers' && !history.done.length && !history.undone.length;
+    if (isFirst) ui.hint(HINTS[kind] || HINTS.mouse);
     dirty = true;
   };
 
@@ -133,7 +149,7 @@
     down: toTool('down'),
     move: toTool('move'),
     up: toTool('up'),
-    cancel: toTool('up'),
+    cancel: toTool('cancel'),
     hover: toTool('hover'),
     leave: toTool('leave'),
     pan(dx, dy) {

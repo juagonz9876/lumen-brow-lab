@@ -1,8 +1,9 @@
-/* Sparkles, hearts, flying hairs, pink marks, and the springy skin under each brow. */
+/* Sparkles, hearts, flying hairs and wax, pink marks, a gentle shake, and springy skin. */
 (function (Brow) {
   'use strict';
   const { alpha, clamp } = Brow.util;
   const MAX_BITS = 90;
+  const MAX_FLYING = 40;
   const COLORS = ['#fff3cf', '#f3cf86', '#ffd9d6', '#f5a9ab'];
   const between = (lo, hi) => lo + Math.random() * (hi - lo);
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,6 +15,8 @@
       this.flying = [];
       this.skin = { [-1]: { x: 0, y: 0, vx: 0, vy: 0 }, 1: { x: 0, y: 0, vx: 0, vy: 0 } };
       this.pull = null;
+      this.strips = [];
+      this.shaking = 0;
     }
 
     /** Sparkles around a point. `unit` is one screen pixel in face space. */
@@ -49,6 +52,39 @@
         fall: 520 * unit,
         age: 0
       });
+      if (this.flying.length > MAX_FLYING) this.flying.splice(0, this.flying.length - MAX_FLYING);
+    }
+
+    /** Drops the piece that scissors cut off the end of a hair. */
+    clip(hair, length, unit) {
+      this.fly(Object.assign({}, hair, {
+        x: hair.x + Math.cos(hair.angle) * hair.length,
+        y: hair.y + Math.sin(hair.angle) * hair.length,
+        length,
+        bend: 0
+      }), between(-0.12, 0.12), 0.25, unit);
+    }
+
+    /** Sends a peeled wax strip away along the pull. */
+    flyStrip(strip, dx, dy, unit) {
+      this.strips = [{
+        strip, x: 0, y: 0, angle: 0, age: 0,
+        vx: dx * 420 * unit,
+        vy: dy * 420 * unit - 120 * unit,
+        spin: between(1.5, 3) * (dx < 0 ? -1 : 1),
+        fall: 900 * unit
+      }];
+    }
+
+    /** A gentle shake of the whole picture. Skipped when the device asks for less motion. */
+    shake() {
+      this.shaking = calm.matches ? 0 : 1;
+    }
+
+    /** Current shake in screen pixels. */
+    get offset() {
+      const wave = this.shaking * 3.2;
+      return { x: Math.sin(this.shaking * 34) * wave, y: Math.cos(this.shaking * 27) * wave * 0.6 };
     }
 
     mark(x, y, unit) {
@@ -79,8 +115,18 @@
         return f.age < 0.75;
       });
       this.marks = this.marks.filter((m) => (m.age += dt) < 1.3);
+      this.strips = this.strips.filter((s) => {
+        s.age += dt;
+        s.vy += s.fall * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.angle += s.spin * dt;
+        return s.age < 0.6;
+      });
+      const shaking = this.shaking > 0;
+      this.shaking = this.shaking > 0.03 ? this.shaking * Math.exp(-dt * 9) : 0;
       const moving = this.updateSkin(dt);
-      return moving || this.bits.length + this.flying.length + this.marks.length > 0;
+      return moving || shaking || this.bits.length + this.flying.length + this.marks.length + this.strips.length > 0;
     }
 
     /** A damped spring for each side. Small steps keep it stable on slow frames. */
@@ -124,6 +170,16 @@
     }
 
     drawFlying(ctx) {
+      for (const s of this.strips) {
+        const middle = s.strip.points[Math.floor(s.strip.points.length / 2)];
+        ctx.save();
+        ctx.globalAlpha = 1 - Math.pow(s.age / 0.6, 2);
+        ctx.translate(s.x + middle.x, s.y + middle.y);
+        ctx.rotate(s.angle);
+        ctx.translate(-middle.x, -middle.y);
+        Brow.waxArt.strip(ctx, s.strip.points, s.strip.half, 1);
+        ctx.restore();
+      }
       for (const f of this.flying) {
         ctx.globalAlpha = 1 - Math.pow(f.age / 0.75, 2);
         Brow.hairs.drawOne(ctx, f.hair);

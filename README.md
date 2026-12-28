@@ -20,9 +20,13 @@ and open `http://<your computer's address>:8000` on the device.
 
 ## Play
 
-- **Pluck:** press on a hair and pull it away. Let go early and it springs back.
+- **Tweezers:** press on a hair and pull it away. Let go early and it springs back.
+- **Wax:** drag to spread a strip, let it set for a second, then press it and pull.
+- **Scissors:** drag across the tips to trim them.
+- **Pencil:** draw short strokes to fill gaps, up to 200 hairs in each brow.
+- **Comb:** drag through a brow to brush it upward.
 - **Look closer:** pinch, or use the scroll wheel. Move with two fingers, a right-click drag, or the Move tool.
-- **Undo and redo:** use the arrow buttons, or Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z.
+- **Undo and redo:** use the arrow buttons, or Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z. All tools share one history, newest first.
 
 ## Files
 
@@ -35,10 +39,13 @@ and open `http://<your computer's address>:8000` on the device.
 | `js/camera.js` | Zoom and pan |
 | `js/ui.js`, `js/icons.js` | Tray, buttons and hint |
 | `js/tools.js` | The tool in hand, with undo and redo |
-| `js/tweezers.js`, `js/strand.js`, `js/toolart.js` | Tweezers behavior, the held hair, and how the tool looks |
-| `js/history.js` | Undo and redo history |
-| `js/effects.js` | Sparkles, flying hairs and springy skin |
-| `js/audio.js` | Sounds made with the Web Audio API |
+| `js/tweezers.js`, `js/strand.js`, `js/toolart.js` | Tweezers behavior, the held hair, and how the tools look |
+| `js/stroke.js` | What the drag tools share: position, one stroke, and the working area |
+| `js/wax.js`, `js/waxart.js` | Wax: spreading, setting and peeling, and how it looks |
+| `js/scissors.js`, `js/browpencil.js`, `js/comb.js` | The other three tools |
+| `js/history.js` | One undo and redo history for all tools |
+| `js/effects.js` | Sparkles, flying hairs and wax, a gentle shake, and springy skin |
+| `js/audio.js`, `js/toolsounds.js` | Sounds made with the Web Audio API |
 | `js/save.js` | Remembers choices in localStorage |
 | `js/hairs.js`, `js/browshape.js` | Growing and drawing 600 hairs per brow |
 | `js/face.js`, `js/eyes.js`, `js/mouth.js`, `js/hairstyle.js` | The client |
@@ -54,7 +61,7 @@ browsers refuse to load modules when a page is opened straight from a folder.
 
 - [x] 1. Face and hair rendering
 - [x] 2. Tweezers with sound and undo
-- [ ] 3. Wax, scissors, pencil and comb
+- [x] 3. Wax, scissors, pencil and comb
 - [ ] 4. Scoring and reveal
 - [ ] 5. Clients, coins and shop
 - [ ] 6. Responsive and touch polish

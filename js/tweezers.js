@@ -66,6 +66,11 @@
       if (this.feel.lift) this.leave();
     }
 
+    /** A second finger landed: the hair springs back. */
+    cancel() {
+      this.up();
+    }
+
     leave() {
       this.visible = false;
       this.target = null;

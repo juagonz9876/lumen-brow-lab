@@ -1,4 +1,4 @@
-/* Undo and redo. Each entry lists the hairs it touched, with values before and after. */
+/* Undo and redo, shared by every tool. Each entry lists what it touched, before and after. */
 (function (Brow) {
   'use strict';
 
@@ -21,8 +21,19 @@
         for (const key in change.after) change.before[key] = change.hair[key];
         Object.assign(change.hair, change.after);
       });
+      this.record(changes);
+    }
+
+    /** Records changes already made: [{ hair, before: {...}, after: {...} }]. */
+    record(changes) {
       this.done.push(changes);
       this.undone.length = 0;
+      this.onChange(this);
+    }
+
+    /** Drops the entry that spread this wax strip, once the strip has been peeled. */
+    forget(strip) {
+      this.done = this.done.filter((changes) => changes[0].after.strip !== strip);
       this.onChange(this);
     }
 

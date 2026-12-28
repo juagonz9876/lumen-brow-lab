@@ -9,6 +9,7 @@
     wincing: { lid: 0, cheek: 0.6, squeeze: 1, smile: -0.4, open: 0.62, lift: 0 },
     happy: { lid: 0.74, cheek: 0.62, squeeze: 0, smile: 1, open: 0.62, lift: 2.2 }
   };
+  const BIG_WINCE = Object.assign({}, MOODS.wincing, { open: 1, smile: -0.6, cheek: 0.85 }); // for wax
   const BLINK = 0.17; // seconds
 
   class Mood {
@@ -21,6 +22,7 @@
       this.untilBlink = 2.4;
       this.blink = 0;
       this.winceLeft = 0;
+      this.big = false;
       this.flinch = 0; // 0..1, how hard a hair is being pulled right now
     }
 
@@ -29,8 +31,9 @@
     }
 
     /** A quick wince that melts back to relaxed. */
-    wince(seconds) {
+    wince(seconds, big) {
       this.set('wincing');
+      this.big = Boolean(big);
       this.winceLeft = seconds;
     }
 
@@ -46,7 +49,7 @@
         this.winceLeft -= dt;
         if (this.winceLeft <= 0) this.set('relaxed');
       }
-      const goal = MOODS[this.name];
+      const goal = this.name === 'wincing' && this.big ? BIG_WINCE : MOODS[this.name];
       const speed = 1 - Math.exp(-dt * (this.name === 'wincing' ? 22 : 9));
       let moving = false;
       for (const key in goal) {

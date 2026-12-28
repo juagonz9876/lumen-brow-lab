@@ -2,7 +2,7 @@
 (function (Brow) {
   'use strict';
   const SIDES = [-1, 1];
-  const BROW_BOX = { near: 4, far: 156, top: -106, bottom: -6 }; // face space around one brow
+  const BROW_BOX = { near: 4, far: 156, top: -112, bottom: -6 }; // face space around one brow
 
   class Scene {
     constructor(canvas) {
@@ -37,11 +37,10 @@
 
       camera.apply(ctx, dpr);
       effects.drawMarks(ctx, Brow.palette.skins[look.skin].blush);
-      const tool = tools.current;
-      if (tool) tool.drawOnFace(ctx);
+      tools.drawOnFace(ctx);
       effects.drawFlying(ctx);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (tool) tool.drawCursor(ctx);
+      if (tools.current) tools.current.drawCursor(ctx);
       return !steady;
     }
 

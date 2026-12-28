@@ -18,6 +18,7 @@ To use a Chrome you already have, skip the second line and set `CHROME_PATH` to 
 
 ```
 node tests/step-2-tweezers.js
+node tests/step-3-tools.js
 node tests/saves.js
 ```
 
@@ -26,6 +27,8 @@ Each check prints `ok` or `FAIL`. The last line shows the total.
 | File | What it checks |
 | --- | --- |
 | `step-2-tweezers.js` | Plucking with mouse, touch and pencil, undo and redo, mute, button sizes, drawing speed |
+| `step-3-tools.js` | Wax, scissors, pencil and comb with mouse, touch and Apple Pencil, the shared history, the 200-hair limit, button sizes and drawing speed |
+| `helpers.js` | Shared by the step 3 tests |
 | `saves.js` | Saves made by every earlier version still open in the current one |
 
 `saves.js` rebuilds the earlier versions from Git, so run it in a full copy of the repository.
