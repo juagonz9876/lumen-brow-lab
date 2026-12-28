@@ -1,5 +1,7 @@
 # Little Arch Studio
 
+**Play:** https://juagonz9876.github.io/lumen-brow-lab/
+
 A cozy brow studio game drawn entirely in code. No frameworks, no build step, no downloads.
 
 ## Run it
@@ -14,7 +16,7 @@ and open `http://<your computer's address>:8000` on the device.
 1. Push to `main`, keeping `index.html` in the repository root.
 2. In the repository, open **Settings > Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`.
-4. Save. The game appears at `https://juagonz9876.github.io/lumen-brow-lab/` after a minute or so.
+4. Save. The game appears at the **Play** address above after a minute or so.
 
 ## Play
 

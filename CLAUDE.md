@@ -169,8 +169,13 @@ Update this section with every version.
 | --- | --- | --- |
 | Step 1: face and hair | `57e8de2` | Live. The owner replied "next". |
 | Step 2: tweezers, sound, undo | `6d0b120` | Approved by the owner after an iPhone test. |
+| Project rules (this file) | `a557eaf` | Approved by the owner. |
+| Cleanup: tests and README | This commit | The game did not change. |
 
 - Steps 3 to 6 have not started.
+- Tests are in `tests/`. `tests/README.md` says how to run them. Add each new version to the list in `tests/saves.js`.
+- Offline play from the live site is not built. If the owner approves it, it is its own version.
+- The owner once saw a pinch-zoom problem on an iPhone. It went away. If it returns, ask what happened just before.
 - "Little Arch Studio" is a working title. The owner has not confirmed it.
 - Saved data is one localStorage entry, `little-arch-studio`. It holds only the mute setting so far. Never rename it without moving old saves across.
 - Raise the `?v=` number in `index.html` with every version, so browsers do not mix old and new files.

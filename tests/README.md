@@ -1,0 +1,34 @@
+# Tests
+
+These tests open the game in a hidden browser and play it. They use made-up data only.
+The game itself never loads anything from this folder.
+
+## Set up once
+
+You need [Node.js](https://nodejs.org) and Playwright. Both are free. In the project folder, run:
+
+```
+npm install --no-save playwright
+npx playwright install chromium
+```
+
+To use a Chrome you already have, skip the second line and set `CHROME_PATH` to its location.
+
+## Run
+
+```
+node tests/step-2-tweezers.js
+node tests/saves.js
+```
+
+Each check prints `ok` or `FAIL`. The last line shows the total.
+
+| File | What it checks |
+| --- | --- |
+| `step-2-tweezers.js` | Plucking with mouse, touch and pencil, undo and redo, mute, button sizes, drawing speed |
+| `saves.js` | Saves made by every earlier version still open in the current one |
+
+`saves.js` rebuilds the earlier versions from Git, so run it in a full copy of the repository.
+Add each new version to the list at the top of that file.
+
+These tests cannot judge how the game sounds or feels. Check those on a real device.
