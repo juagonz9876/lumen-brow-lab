@@ -171,12 +171,15 @@ Update this section with every version.
 | Step 2: tweezers, sound, undo | `6d0b120` | Approved by the owner after an iPhone test. |
 | Project rules (this file) | `a557eaf` | Approved by the owner. |
 | Cleanup: tests and README | `4b56730` | Approved by the owner. The game did not change. |
-| Step 3: wax, scissors, pencil, comb | This commit | The owner approved the plan first. |
+| Step 3: wax, scissors, pencil, comb | `d27b458` | Approved by the owner after a phone test. |
+| Turning: brows keep their size | This commit | The owner approved the plan first. |
 
 - Steps 4 to 6 have not started.
 - All tools share one undo history, newest first. One stroke or one peel is one undo.
 - The brow pencil stops at 200 hairs per brow, with a kind message. Its hairs come off only with undo.
 - One wax strip at a time. Pressing it before it sets pulls nothing.
+- After a pinch or move, the brows keep their size when the screen turns. The close-up and "Full view" still refit. The owner does not want a closer start sideways.
+- Turning in the middle of a stroke finishes that stroke.
 - Tests are in `tests/`. `tests/README.md` says how to run them. Add each new version to the list in `tests/saves.js`.
 - Offline play from the live site is not built. If the owner approves it, it is its own version.
 - The owner once saw a pinch-zoom problem on an iPhone. It went away. If it returns, ask what happened just before.

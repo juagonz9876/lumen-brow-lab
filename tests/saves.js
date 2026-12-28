@@ -12,7 +12,8 @@ const KEY = 'little-arch-studio';
 const VERSIONS = [
   { name: 'step 1', commit: '57e8de2', saves: false },
   { name: 'step 2', commit: '6d0b120', saves: true },
-  { name: 'cleanup', commit: '4b56730', saves: true }
+  { name: 'cleanup', commit: '4b56730', saves: true },
+  { name: 'step 3', commit: 'd27b458', saves: true }
 ];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
 let passed = 0;

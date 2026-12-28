@@ -58,13 +58,32 @@
 
   const isNear = () => camera.scale > camera.home.scale * 1.15;
 
+  /** The edges of both brows on the face, without pencil hairs. Plucked hairs still count. */
+  function browEdges() {
+    return [-1, 1].map((side) => {
+      const edges = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+      for (const hair of game.brows.sides[side]) {
+        if (hair.drawn || hair.state === Brow.hairs.STATE.DORMANT) continue;
+        const tip = { x: hair.x + Math.cos(hair.angle) * hair.full, y: hair.y + Math.sin(hair.angle) * hair.full };
+        edges.left = Math.min(edges.left, hair.x, tip.x);
+        edges.right = Math.max(edges.right, hair.x, tip.x);
+        edges.top = Math.min(edges.top, hair.y, tip.y);
+        edges.bottom = Math.max(edges.bottom, hair.y, tip.y);
+      }
+      return edges;
+    });
+  }
+
   function resize() {
     const width = window.innerWidth;
     const height = window.innerHeight;
+    const tool = game.tools.current;
+    if (tool && width !== camera.width) tool.up(); // the screen turned: finish the stroke, so its work is kept
     dpr = sharpness * Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(MAX_PIXELS / (width * height)));
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    camera.resize(width, height, ui.inset());
+    camera.resize(width, height, ui.inset(), browEdges());
+    ui.setZoomed(isNear());
     dirty = scene.draw(game, dpr); // straight away, because resizing clears the canvas
   }
 
