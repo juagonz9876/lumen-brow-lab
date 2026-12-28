@@ -8,7 +8,7 @@
     { id: 'wax', label: 'Wax', tip: 'Drag to spread. Let it set, then press it and pull.' },
     { id: 'scissors', label: 'Scissors', tip: 'Drag across the tips to trim them.' },
     { id: 'pencil', label: 'Pencil', tip: 'Draw short strokes to fill the gaps.' },
-    { id: 'comb', label: 'Comb', tip: 'Drag through the brow to brush it up.' },
+    { id: 'comb', label: 'Comb', tip: 'Drag any way to brush the hairs.' },
     { id: 'move', label: 'Move' }
   ];
 

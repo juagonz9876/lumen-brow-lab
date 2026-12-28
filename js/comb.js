@@ -1,15 +1,13 @@
-/* Comb: drag through a brow and the hairs turn upward, sway a little, and settle. */
+/* Comb: drag any way through a brow. The hairs turn to follow, sway a little, and settle. */
 (function (Brow) {
   'use strict';
-  const { lerp, smooth, clamp } = Brow.util;
-  const { StrokeTool } = Brow.stroke;
+  const { smooth, clamp } = Brow.util;
+  const { StrokeTool, Heading, toSegment, turnTo } = Brow.stroke;
 
-  /** Angles are compared as if every hair were on the right side, where 0 points outward. */
-  const flip = (hair, angle) => (hair.side < 0 ? Math.PI - angle : angle);
-
-  /** Nearly straight up by the nose, leaning outward toward the tail. */
-  function upward(hair) {
-    return -Math.PI / 2 + lerp(0.12, 0.62, smooth(30, 115, Math.abs(hair.x)));
+  /** A small lean of its own for every hair, always the same, so a combed brow looks natural. */
+  function lean(hair) {
+    const n = Math.abs(hair.x * 7.13 + hair.y * 3.77);
+    return (n - Math.floor(n) - 0.5) * 0.36;
   }
 
   class Comb extends StrokeTool {
@@ -19,19 +17,32 @@
       this.lifted = new Set(); // hairs drawn on their own, so the rest of the brow stays a picture
     }
 
+    begin() {
+      this.stroke.heading = new Heading();
+    }
+
     paint(from, to) {
       const { brows, audio, camera } = this.game;
       const distance = Math.hypot(to.x - from.x, to.y - from.y);
       if (!distance) return;
       const strength = 1 - Math.exp(-distance / (this.radius * 1.1));
+      const { heading } = this.stroke;
+      heading.add((to.x - from.x) * camera.scale, (to.y - from.y) * camera.scale);
+      if (!heading.known) return;
       const touched = brows.near(from, to, this.radius);
       if (touched.some((hair) => !this.lifted.has(hair))) this.lift(to);
       for (const hair of touched) {
         this.lifted.add(hair);
         hair.loose = true;
-        const motion = this.moving.get(hair) || { goal: flip(hair, hair.angle), speed: 0 };
-        if (!this.stroke.before.has(hair)) this.stroke.before.set(hair, flip(hair, motion.goal));
-        motion.goal = lerp(motion.goal, upward(hair), strength);
+        const motion = this.moving.get(hair) || { goal: hair.angle, speed: 0 };
+        if (!this.stroke.before.has(hair)) this.stroke.before.set(hair, motion.goal);
+        // Full strength in the middle of the comb, fading toward its edge.
+        const middle = {
+          x: hair.x + Math.cos(hair.angle) * hair.length * 0.5,
+          y: hair.y + Math.sin(hair.angle) * hair.length * 0.5
+        };
+        const grip = 1 - smooth(0.45, 1.25, toSegment(middle, from, to).distance / this.radius);
+        motion.goal += turnTo(motion.goal, heading.angle + lean(hair)) * strength * grip;
         this.moving.set(hair, motion);
       }
       audio.rub('comb', clamp((distance * camera.scale) / 14, 0, 1) * (touched.length ? 1 : 0.3));
@@ -61,7 +72,7 @@
       const changes = [];
       this.stroke.before.forEach((angle, hair) => {
         const motion = this.moving.get(hair);
-        const after = motion ? flip(hair, motion.goal) : hair.angle;
+        const after = motion ? motion.goal : hair.angle;
         if (after !== angle) changes.push({ hair, before: { angle }, after: { angle: after } });
       });
       if (!changes.length) return;
@@ -79,7 +90,7 @@
 
     settle() {
       this.moving.forEach((motion, hair) => {
-        hair.angle = flip(hair, motion.goal);
+        hair.angle = motion.goal;
       });
       this.moving.clear();
       super.settle();
@@ -90,16 +101,16 @@
     update(dt) {
       const busy = this.lifted.size > 0;
       this.moving.forEach((motion, hair) => {
-        let angle = flip(hair, hair.angle);
+        let { angle } = hair;
         for (let i = 0; i < 3; i++) {
-          motion.speed += ((motion.goal - angle) * 420 - motion.speed * 21) * (dt / 3);
+          motion.speed += ((motion.goal - angle) * 760 - motion.speed * 34) * (dt / 3);
           angle += motion.speed * (dt / 3);
         }
         if (Math.abs(motion.goal - angle) + Math.abs(motion.speed) * 0.05 < 0.004) {
           angle = motion.goal;
           if (!this.stroke) this.moving.delete(hair);
         }
-        hair.angle = flip(hair, angle);
+        hair.angle = angle;
       });
       if (!this.stroke && !this.moving.size) this.lower();
       return super.update(dt) || busy;

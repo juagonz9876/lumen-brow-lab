@@ -21,10 +21,10 @@ and open `http://<your computer's address>:8000` on the device.
 ## Play
 
 - **Tweezers:** press on a hair and pull it away. Let go early and it springs back.
-- **Wax:** drag to spread a strip, let it set for a second, then press it and pull.
+- **Wax:** drag to spread a strip, as long as you like. Lift, let it set for a second, then press it and pull.
 - **Scissors:** drag across the tips to trim them.
 - **Pencil:** draw short strokes to fill gaps, up to 200 hairs in each brow.
-- **Comb:** drag through a brow to brush it upward.
+- **Comb:** drag through a brow. The hairs follow the way you brush, in any direction.
 - **Look closer:** pinch, or use the scroll wheel. Move with two fingers, a right-click drag, or the Move tool.
 - **Undo and redo:** use the arrow buttons, or Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z. All tools share one history, newest first.
 

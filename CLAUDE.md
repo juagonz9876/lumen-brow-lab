@@ -113,7 +113,7 @@ Build in this order. Each step is one version. Pause after each one so the owner
   - Wax: spread, set, then peel a region.
   - Scissors: trim length.
   - Brow pencil: fill gaps.
-  - Comb: brush hairs upward.
+  - Comb: brush hairs in the direction of the drag.
 - **Undo and redo:** buttons that always work.
 - **Request card:** each client shows one, such as "soft natural arch" or "fix my over-plucked brows", with a target shape outline.
 - **Score:** based on shape match, symmetry and cleanliness. Shown as 1 to 5 stars with a friendly message.
@@ -173,12 +173,15 @@ Update this section with every version.
 | Cleanup: tests and README | `4b56730` | Approved by the owner. The game did not change. |
 | Step 3: wax, scissors, pencil, comb | `d27b458` | Approved by the owner after a phone test. |
 | Turning: brows keep their size | `75431e4` | Approved by the owner. |
-| Feedback notes (this file) | This commit | Notes only. The game did not change. |
+| Feedback notes (this file) | `dae432a` | Approved by the owner. The game did not change. |
+| Tool feel: wax, scissors, comb | This commit | The owner approved the plan first. It came from a tester's feedback. |
 
 - Steps 4 to 6 have not started.
 - All tools share one undo history, newest first. One stroke or one peel is one undo.
 - The brow pencil stops at 200 hairs per brow, with a kind message. Its hairs come off only with undo.
-- One wax strip at a time. Pressing it before it sets pulls nothing.
+- One wax strip at a time, with no length limit. Pressing it before it sets pulls nothing.
+- The scissors face the cut. While cutting, they are see-through behind the tips, so hairs stay in view.
+- The comb brushes any way. In step 4, score where hairs grow and how long they are, not which way they point.
 - After a pinch or move, the brows keep their size when the screen turns. The close-up and "Full view" still refit. The owner does not want a closer start sideways.
 - Turning in the middle of a stroke finishes that stroke.
 - Tests are in `tests/`. `tests/README.md` says how to run them. Add each new version to the list in `tests/saves.js`.
@@ -188,12 +191,9 @@ Update this section with every version.
 - Saved data is one localStorage entry, `little-arch-studio`. It holds only the mute setting so far. Never rename it without moving old saves across.
 - Raise the `?v=` number in `index.html` with every version, so browsers do not mix old and new files.
 
-### Owner feedback, not approved
+### Owner feedback, not built
 
-These came from someone who tested the game. Do not build any of them until the owner approves a plan for it.
+These came from someone who tested the game. The owner has settled the plans, but do not build either one until the owner starts that version.
 
-1. **Wax:** the strip keeps spreading, with no length limit, until the finger leaves the screen.
-2. **Brow tint:** a new thing to do with the eyebrows. It is not the parked "Lash mode".
-3. **Clients with pain levels:** keep it gentle. Some clients wince more. No score penalty and no timers.
-4. **Scissors:** the blades turn to face the direction they are cutting. They must not hide the hairs under them.
-5. **Comb:** it can brush the hairs in any direction. Section 7 now says "brush hairs upward", so that line would change.
+1. **Brow tint:** a soft color on the brow hairs only, off until the player chooses it. One coat is one undo. It shares the Pencil button. Its own version, after step 5. It is not the parked "Lash mode".
+2. **Clients with pain levels:** part of step 5. Some clients wince more and relax a little later. No score penalty, no timers, no meter and no backstory.

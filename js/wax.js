@@ -5,7 +5,8 @@
   const { StrokeTool, toSegment } = Brow.stroke;
   const { STATE } = Brow.hairs;
   const SET_TIME = 1; // seconds
-  const LONGEST = 75; // face units
+  const SPACING = 0.4; // share of the strip's half width between points, so long strips stay quick
+  const LONGEST_CURL = 60; // face units that lift off before the strip comes away
   const PULL = { mouse: 84, pen: 80, touch: 96 }; // screen pixels to peel it off
   const SHOW_FLYING = 40;
 
@@ -30,7 +31,7 @@
     covers(point, spare = 6) {
       if (!this.strip) return false;
       const p = this.game.camera.toFace(point.x, point.y);
-      return gapTo(this.strip.points, p) < this.strip.half + spare / this.game.camera.scale;
+      return gapTo(this.strip.lines, p) < this.strip.half + spare / this.game.camera.scale;
     }
 
     // --- Pointer events ---
@@ -81,21 +82,49 @@
 
     begin() {
       const half = clamp(this.radius, 2.2, 7.5);
-      this.stroke.strip = { points: [this.stroke.last], half, length: 0, set: 0 };
+      const { last } = this.stroke;
+      // `lines` is the path of the strip. It has gaps where the spatula went over wax again.
+      this.stroke.strip = { lines: [[last]], half, length: 0, set: 0, hairs: new Set() };
+      this.stroke.end = last;
+      this.stroke.over = false; // true while the spatula moves over wax that is already there
+      this.stroke.dots = new Dots(half * SPACING * 0.95);
+      this.stroke.dots.add(last);
+      this.stick(last, last);
     }
 
+    /** Spreads for as long as the finger stays down, in even steps. */
     paint(from, to) {
-      const { strip } = this.stroke;
-      const end = strip.points[strip.points.length - 1];
-      const step = Math.hypot(to.x - end.x, to.y - end.y);
-      if (step < 0.7 || strip.length >= LONGEST) {
-        this.game.audio.rub('wax', 0);
-        return;
+      const { stroke } = this;
+      const size = stroke.strip.half * SPACING;
+      const distance = Math.hypot(to.x - stroke.end.x, to.y - stroke.end.y);
+      const count = Math.floor(distance / size);
+      const step = { x: ((to.x - stroke.end.x) / distance) * size, y: ((to.y - stroke.end.y) / distance) * size };
+      for (let i = 0; i < count; i++) this.extend({ x: stroke.end.x + step.x, y: stroke.end.y + step.y });
+      const moved = Math.hypot(to.x - from.x, to.y - from.y) * this.game.camera.scale;
+      this.game.audio.rub('wax', moved ? clamp(moved / 12, 0.2, 1) : 0);
+    }
+
+    /** Adds a point, unless there is wax there already. Going over wax again changes nothing. */
+    extend(p) {
+      const { stroke } = this;
+      const { lines } = stroke.strip;
+      const before = stroke.end;
+      stroke.end = p;
+      const covered = stroke.dots.has(p);
+      if (!covered) {
+        if (stroke.over) lines.push([before]);
+        lines[lines.length - 1].push(p);
+        stroke.strip.length += Math.hypot(p.x - before.x, p.y - before.y);
+        stroke.dots.add(p);
+        this.stick(before, p);
       }
-      const part = Math.min(1, (LONGEST - strip.length) / step);
-      strip.points.push({ x: end.x + (to.x - end.x) * part, y: end.y + (to.y - end.y) * part });
-      strip.length += step * part;
-      this.game.audio.rub('wax', clamp((step * this.game.camera.scale) / 12, 0.2, 1));
+      stroke.over = covered;
+    }
+
+    /** Remembers the hairs under the newest piece, so a long strip never has to look for them. */
+    stick(from, to) {
+      const { strip } = this.stroke;
+      this.game.brows.under(from, to, strip.half).forEach((hair) => strip.hairs.add(hair));
     }
 
     finish() {
@@ -108,12 +137,13 @@
     // --- Peeling ---
 
     grab() {
-      const { points } = this.strip;
+      const { lines } = this.strip;
       const p = this.spot();
       const far = (a) => Math.hypot(a.x - p.x, a.y - p.y);
-      const ordered = far(points[0]) <= far(points[points.length - 1]) ? points : points.slice().reverse();
+      const last = lines[lines.length - 1];
+      const ordered = far(lines[0][0]) <= far(last[last.length - 1]) ? lines : lines.map((line) => line.slice().reverse()).reverse();
       this.waiting = false;
-      this.peel = { from: this.at, points: ordered, side: p.x < 0 ? -1 : 1, dx: 0, dy: -1, tension: 0 };
+      this.peel = { from: this.at, lines: ordered, curl: LONGEST_CURL, side: p.x < 0 ? -1 : 1, dx: 0, dy: -1, tension: 0 };
       this.game.audio.grab();
     }
 
@@ -139,13 +169,13 @@
       const { peel, strip } = this;
       const { brows, effects, history, mood, audio, camera } = this.game;
       const unit = 1 / camera.scale;
-      const hairs = brows.under(strip.points, strip.half);
+      const hairs = Array.from(strip.hairs).filter((hair) => hair.state === STATE.GROWN);
       const every = Math.max(1, hairs.length / SHOW_FLYING);
       for (let i = 0; i < hairs.length; i += every) {
         effects.fly(Object.assign({}, hairs[Math.floor(i)]), peel.dx, peel.dy, unit);
       }
       effects.flyStrip(strip, peel.dx, peel.dy, unit);
-      const middle = strip.points[Math.floor(strip.points.length / 2)];
+      const middle = Brow.waxArt.middle(strip.lines);
       effects.burst(middle.x, middle.y, unit, 16, 3);
       effects.shake();
       this.endPeel();
@@ -185,7 +215,8 @@
       if (setting) {
         strip.set = Math.min(1, strip.set + dt / SET_TIME);
         if (strip.set >= 1) {
-          const end = strip.points[strip.points.length - 1];
+          const line = strip.lines[strip.lines.length - 1];
+          const end = line[line.length - 1];
           this.game.audio.ready();
           this.game.effects.burst(end.x, end.y, 1 / this.game.camera.scale, 4, 0);
           if (this.waiting) this.grab();
@@ -202,7 +233,7 @@
       if (!strip) return;
       const swell = 1 + Math.sin(this.wobble * 14) * this.wobble * 0.12;
       if (this.peel) Brow.waxArt.peeling(ctx, strip, this.peel, this.spot());
-      else Brow.waxArt.strip(ctx, strip.points, strip.half * swell, strip.set);
+      else Brow.waxArt.strip(ctx, strip.lines, strip.half * swell, strip.set);
     }
 
     drawCursor(ctx) {
@@ -213,12 +244,46 @@
     }
   }
 
-  /** Shortest distance from a point to a line of points. */
-  function gapTo(points, p) {
-    let best = Math.hypot(points[0].x - p.x, points[0].y - p.y);
-    for (let i = 1; i < points.length; i++) best = Math.min(best, toSegment(p, points[i - 1], points[i]).distance);
+  /** Points on a grid, to tell quickly if any of them is within `reach`. */
+  class Dots {
+    constructor(reach) {
+      this.reach = reach;
+      this.cells = new Map();
+    }
+
+    cell(x, y) {
+      return `${x},${y}`;
+    }
+
+    add(p) {
+      const key = this.cell(Math.floor(p.x / this.reach), Math.floor(p.y / this.reach));
+      if (this.cells.has(key)) this.cells.get(key).push(p);
+      else this.cells.set(key, [p]);
+    }
+
+    has(p) {
+      const x = Math.floor(p.x / this.reach);
+      const y = Math.floor(p.y / this.reach);
+      for (let i = x - 1; i <= x + 1; i++) {
+        for (let j = y - 1; j <= y + 1; j++) {
+          const list = this.cells.get(this.cell(i, j));
+          if (list && list.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < this.reach)) return true;
+        }
+      }
+      return false;
+    }
+  }
+
+  /** Shortest distance from a point to a strip. */
+  function gapTo(lines, p) {
+    let best = Infinity;
+    for (const points of lines) {
+      points.forEach((point, i) => {
+        best = Math.min(best, toSegment(p, points[Math.max(0, i - 1)], point).distance);
+      });
+    }
     return best;
   }
 
-  Brow.wax = { Wax, gapTo };
+  Brow.wax = { Wax };
 })(window.Brow = window.Brow || {});

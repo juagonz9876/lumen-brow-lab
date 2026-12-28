@@ -113,12 +113,13 @@ async function sharedHistory(browser) {
   check(inOrder && await g.page.isDisabled('#redoBtn'), 'history: and redone in the same order');
 
   await g.choose('comb');
+  for (let y = -68; y <= -40; y += 4) await g.drag([[-28, y], [-112, y]]);
+  await g.wait(700);
   const combed = await g.page.evaluate(() => {
-    const local = (h) => (h.side < 0 ? Math.PI - h.angle : h.angle);
-    return window.hairs().filter((h) => h.side < 0 && h.x > -100 && h.x < -40 && !h.stray && h.state === 0).map(local);
+    const list = window.hairs().filter((h) => h.side < 0 && h.x > -95 && h.x < -45 && !h.stray && h.state === 0);
+    return list.reduce((sum, h) => sum + Math.cos(h.angle), 0) / list.length; // -1 is left, 1 is right
   });
-  const mean = combed.reduce((sum, a) => sum + a, 0) / combed.length;
-  check(mean < -0.75, 'comb: hairs in the brow point upward');
+  check(combed < -0.7, 'comb: hairs follow the brush, here to the left');
 }
 
 /** The brow pencil stops kindly at 200 hairs, and nothing already drawn is lost. */

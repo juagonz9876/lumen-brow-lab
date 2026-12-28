@@ -3,8 +3,12 @@
   'use strict';
   const { mix, alpha } = Brow.util;
 
-  function line(ctx, points, dx = 0, dy = 0) {
+  function trace(ctx, lines, dx = 0, dy = 0) {
     ctx.beginPath();
+    lines.forEach((points) => line(ctx, points, dx, dy));
+  }
+
+  function line(ctx, points, dx, dy) {
     ctx.moveTo(points[0].x + dx, points[0].y + dy);
     if (points.length === 1) ctx.lineTo(points[0].x + dx + 0.01, points[0].y + dy);
     for (let i = 1; i < points.length - 1; i++) {
@@ -15,45 +19,46 @@
     ctx.lineTo(end.x + dx, end.y + dy);
   }
 
-  function strip(ctx, points, half, set) {
+  function strip(ctx, lines, half, set) {
     ctx.lineCap = ctx.lineJoin = 'round';
     ctx.strokeStyle = 'rgba(120,64,40,.16)';
     ctx.lineWidth = half * 2;
-    line(ctx, points, half * 0.08, half * 0.2);
+    trace(ctx, lines, half * 0.08, half * 0.2);
     ctx.stroke();
     ctx.strokeStyle = alpha(mix('#c98632', '#cfa877', set), 0.9);
-    line(ctx, points);
+    trace(ctx, lines);
     ctx.stroke();
     ctx.strokeStyle = alpha(mix('#f0b65a', '#efd6b0', set), 0.88);
     ctx.lineWidth = half * 1.78;
     ctx.stroke();
     ctx.strokeStyle = `rgba(255,252,240,${0.72 - set * 0.52})`; // the shine fades as it sets
     ctx.lineWidth = half * (0.3 + set * 0.3);
-    line(ctx, points, -half * 0.12, -half * 0.42);
+    trace(ctx, lines, -half * 0.12, -half * 0.42);
     ctx.stroke();
   }
 
-  /** Splits a line of points at a share of its length. */
-  function split(points, share) {
-    const sizes = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y));
-    let left = sizes.reduce((sum, size) => sum + size, 0) * share;
-    for (let i = 0; i < sizes.length; i++) {
-      if (left <= sizes[i] && sizes[i] > 0) {
-        const t = left / sizes[i];
-        const cut = {
-          x: points[i].x + (points[i + 1].x - points[i].x) * t,
-          y: points[i].y + (points[i + 1].y - points[i].y) * t
-        };
-        return { cut, rest: [cut].concat(points.slice(i + 1)) };
+  /** Takes `left` face units off the start of the strip. Returns where it was cut, and the rest. */
+  function split(lines, left) {
+    for (let n = 0; n < lines.length; n++) {
+      const points = lines[n];
+      for (let i = 1; i < points.length; i++) {
+        const [a, b] = [points[i - 1], points[i]];
+        const size = Math.hypot(b.x - a.x, b.y - a.y);
+        if (left <= size && size > 0) {
+          const t = left / size;
+          const cut = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+          return { cut, rest: [[cut].concat(points.slice(i))].concat(lines.slice(n + 1)) };
+        }
+        left -= size;
       }
-      left -= sizes[i];
     }
-    return { cut: points[points.length - 1], rest: points.slice(-1) };
+    const last = lines[lines.length - 1].slice(-1);
+    return { cut: last[0], rest: [last] };
   }
 
   /** The stuck part stays flat, and the loose part reaches up to the tool. */
   function peeling(ctx, wax, peel, tip) {
-    const { cut, rest } = split(peel.points, peel.tension * 0.7);
+    const { cut, rest } = split(peel.lines, peel.tension * Math.min(peel.curl, wax.length * 0.7));
     strip(ctx, rest, wax.half, 1);
     const reach = 0.35 + peel.tension * 0.5;
     const end = { x: cut.x + (tip.x - cut.x) * reach, y: cut.y + (tip.y - cut.y) * reach };
@@ -69,5 +74,11 @@
     }
   }
 
-  Brow.waxArt = { strip, peeling };
+  /** A point halfway along. */
+  function middle(lines) {
+    const line = lines[Math.floor(lines.length / 2)];
+    return line[Math.floor(line.length / 2)];
+  }
+
+  Brow.waxArt = { strip, peeling, middle };
 })(window.Brow = window.Brow || {});

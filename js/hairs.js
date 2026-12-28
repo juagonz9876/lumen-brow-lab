@@ -214,13 +214,14 @@
       return found;
     }
 
-    /** Growing hairs with their root end under a wax strip. */
-    under(points, half) {
-      const isUnder = (hair) => hair.state === STATE.GROWN && Brow.wax.gapTo(points, {
+    /** Growing hairs with their root end under a piece of wax from a to b. */
+    under(a, b, half) {
+      const { toSegment } = Brow.stroke;
+      const isUnder = (hair) => hair.state === STATE.GROWN && toSegment({
         x: hair.x + Math.cos(hair.angle) * hair.length * 0.3,
         y: hair.y + Math.sin(hair.angle) * hair.length * 0.3
-      }) < half;
-      return this.sides[-1].filter(isUnder).concat(this.sides[1].filter(isUnder));
+      }, a, b).distance < half;
+      return sidesOf(a, b, half).flatMap((side) => this.sides[side].filter(isUnder));
     }
 
     // --- Brow pencil hairs ---

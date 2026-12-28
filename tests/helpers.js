@@ -77,6 +77,7 @@ async function open(browser, kind, screen = SCREENS[kind]) {
   await page.addInitScript(spy);
   await page.goto(PAGE);
   await page.waitForTimeout(1700); // the opening zoom
+  await page.waitForFunction(() => !window.game.camera.flight); // a busy computer can take longer
   const devtools = await context.newCDPSession(page);
 
   const send = (step, x, y) => {

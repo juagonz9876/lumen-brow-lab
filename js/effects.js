@@ -171,13 +171,13 @@
 
     drawFlying(ctx) {
       for (const s of this.strips) {
-        const middle = s.strip.points[Math.floor(s.strip.points.length / 2)];
+        const middle = Brow.waxArt.middle(s.strip.lines);
         ctx.save();
         ctx.globalAlpha = 1 - Math.pow(s.age / 0.6, 2);
         ctx.translate(s.x + middle.x, s.y + middle.y);
         ctx.rotate(s.angle);
         ctx.translate(-middle.x, -middle.y);
-        Brow.waxArt.strip(ctx, s.strip.points, s.strip.half, 1);
+        Brow.waxArt.strip(ctx, s.strip.lines, s.strip.half, 1);
         ctx.restore();
       }
       for (const f of this.flying) {

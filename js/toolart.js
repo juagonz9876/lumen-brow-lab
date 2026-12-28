@@ -93,8 +93,9 @@
   }
 
   /** open = angle between each blade and the middle. */
-  function scissors(ctx, x, y, angle, open, opacity) {
+  function blades(ctx, x, y, angle, open, opacity) {
     withShadow(ctx, x, y, angle, opacity, (fill, shadow) => {
+      ctx.scale(0.8, 0.8);
       ctx.translate(46, 0); // the screw
       for (const side of [-1, 1]) {
         ctx.save();
@@ -118,6 +119,26 @@
       ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
       fill('#fff6e0');
     });
+  }
+
+  /** `clear` (0..1) makes everything behind the tips see-through, so the hairs there stay in view. */
+  function scissors(ctx, x, y, angle, open, opacity, clear) {
+    if (clear < 0.01) {
+      blades(ctx, x, y, angle, open, opacity);
+      return;
+    }
+    for (const [from, to, seen] of [[-20, 12, 1], [12, 24, 0.5], [24, 140, 0.22]]) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.rect(from, -70, to - from, 140);
+      ctx.rotate(-angle);
+      ctx.translate(-x, -y);
+      ctx.clip();
+      blades(ctx, x, y, angle, open, opacity * (1 - (1 - seen) * clear));
+      ctx.restore();
+    }
   }
 
   function pencil(ctx, x, y, angle, color, opacity) {

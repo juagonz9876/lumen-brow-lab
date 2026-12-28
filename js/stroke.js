@@ -3,6 +3,8 @@
   'use strict';
   const { lerp, clamp } = Brow.util;
   const LIFT = { mouse: 0, pen: 0, touch: 54 }; // screen pixels between the finger and the tool
+  const STEADY = 12; // screen pixels over which an old direction fades
+  const SHAKE = 4; // screen pixels before a direction counts
   const ANGLE = { mouse: 0.95, pen: 0.85, touch: 1.4 };
 
   /**
@@ -132,6 +134,31 @@
     }
   }
 
+  /** The smallest turn from one angle to another, between -PI and PI. */
+  function turnTo(from, to) {
+    return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  }
+
+  /** Which way a drag is going, smoothed so tiny shakes do not count. */
+  class Heading {
+    constructor() {
+      this.x = this.y = 0;
+      this.known = false;
+    }
+
+    /** Adds a move in screen pixels. */
+    add(dx, dy) {
+      const keep = Math.exp(-Math.hypot(dx, dy) / STEADY);
+      this.x = this.x * keep + dx;
+      this.y = this.y * keep + dy;
+      if (Math.hypot(this.x, this.y) > SHAKE) this.known = true;
+    }
+
+    get angle() {
+      return Math.atan2(this.y, this.x);
+    }
+  }
+
   /** Closest spot on the line a-b to a point: distance, and how far along (0..1). */
   function toSegment(p, a, b) {
     const dx = b.x - a.x;
@@ -141,5 +168,5 @@
     return { distance: Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t), t };
   }
 
-  Brow.stroke = { StrokeTool, toSegment };
+  Brow.stroke = { StrokeTool, Heading, toSegment, turnTo };
 })(window.Brow = window.Brow || {});
