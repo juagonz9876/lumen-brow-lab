@@ -57,11 +57,12 @@
     $('zoomBtn').textContent = isNear ? 'Full view' : 'Close-up';
   }
 
-  /** The client's wish. The card also shows or hides the outline. */
+  /** The client's wish, and under it whether the outline is on. A tap switches the outline. */
   function setRequest(text, isShown) {
-    $('requestBtn').innerHTML = `${isShown ? icons.shown : icons.hidden}<span>${text}</span>`;
+    $('requestBtn').innerHTML = `${isShown ? icons.shown : icons.hidden}
+      <span><b>${text}</b><small>Outline: ${isShown ? 'on' : 'off'}</small></span>`;
     $('requestBtn').setAttribute('aria-pressed', String(isShown));
-    $('requestBtn').setAttribute('aria-label', `The wish: ${text}. ${isShown ? 'Hide' : 'Show'} the outline`);
+    $('requestBtn').setAttribute('aria-label', `Outline. This client wants: ${text}`);
   }
 
   /** Shows a short tip above the tray. Pass an empty string to hide it. */

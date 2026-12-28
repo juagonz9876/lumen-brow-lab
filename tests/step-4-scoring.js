@@ -109,16 +109,40 @@ async function scores(browser, brow, first) {
   await g.page.screenshot({ path: path.join(process.env.SHOTS, `finished-${brow}.png`) });
 }
 
+/** The first-time hint fades by itself, and gives way to the tweezers tip. */
+async function outlineHint(browser) {
+  const quiet = await open(browser, 'touch');
+  await quiet.page.waitForFunction(() => window.hints.length > 1, null, { timeout: 15000 });
+  const [shown, gone] = await quiet.page.evaluate(() => window.hints);
+  const seconds = (gone.at - shown.at) / 1000;
+  check(/dashed outline/.test(shown.text) && gone.text === '' && seconds > 5.5, `hint: it fades by itself after ${seconds.toFixed(1)} seconds`);
+  await quiet.page.click('#requestBtn');
+  await quiet.page.click('#requestBtn');
+  check((await quiet.page.evaluate(() => window.hints.length)) === 2, 'hint: it shows only once');
+
+  const busy = await open(browser, 'touch');
+  const [hair] = await busy.page.evaluate(() => window.hairs().filter((h) => h.state === 0).slice(0, 1).map((h) => window.onScreen(h.x, h.y)));
+  await busy.send('down', hair.x, hair.y);
+  const { hint } = await busy.state();
+  check(hint !== '' && !/dashed outline/.test(hint), 'hint: a first press shows the tweezers tip instead');
+  await busy.send('up', hair.x, hair.y);
+}
+
 /** Done, slider, Keep working and Next client, with each kind of input. */
 async function visit(browser, kind) {
   const g = await open(browser, kind);
   const { page } = g;
   const outlined = () => page.evaluate(() => window.game.outlined);
   check(await outlined(), `${kind}: the outline starts visible`);
+  const card = async () => (await page.innerText('#requestBtn')).split('\n').map((line) => line.trim()).filter(Boolean).join(' / ');
+  const wish = await page.evaluate(() => window.game.request.text);
+  check(await card() === `${wish} / Outline: on`, `${kind}: the card says "${await card()}"`);
+  check(/Fill the dashed outline. Tap Outline/.test((await page.evaluate(() => window.hints[0] || { text: '' })).text), `${kind}: a first-time hint explains it`);
   await page.click('#requestBtn');
+  check(await card() === `${wish} / Outline: off` && (await g.state()).hint === '', `${kind}: after a tap it says "${await card()}", and the hint goes away`);
   check(!(await outlined()) && await page.getAttribute('#requestBtn', 'aria-pressed') === 'false', `${kind}: a tap on the card hides it`);
   await page.click('#requestBtn');
-  check(await outlined(), `${kind}: another tap shows it`);
+  check(await outlined() && await card() === `${wish} / Outline: on`, `${kind}: another tap shows it`);
 
   await g.choose('pencil');
   await g.drag([[-70, -60], [-50, -60]]);
@@ -191,6 +215,7 @@ async function visit(browser, kind) {
   await page.click('#nextBtn');
   await settled(g);
   const next = await g.state();
+  check(!/dashed outline/.test(next.hint), `${kind}: the first-time hint does not come back`);
   check(next.done === 0 && next.drawn === 0 && await page.isHidden('#reveal') && next.mood === 'relaxed', `${kind}: Next client starts fresh`);
   await page.click('#requestBtn');
   await page.click('#doneBtn');
@@ -285,11 +310,13 @@ async function layout(browser, sizes) {
     await g.page.setViewportSize({ width, height });
     await g.wait(120);
     const outside = (b) => b.left < 0 || b.top < 0 || b.right > width + 0.5 || b.bottom > height + 0.5;
+    // The longest wish, so every wish fits.
+    await g.page.evaluate(() => Brow.ui.setRequest(Object.values(Brow.requests.WISHES).map((wish) => wish.text).sort((a, b) => b.length - a.length)[0], false));
     const top = await boxes('.brand, #muteBtn, #requestBtn, #tray');
     const [brow] = await g.spots([[-125, -72]]);
     const [end] = await g.spots([[125, -33]]);
     const brows = { id: 'brows', left: brow.x, top: brow.y, right: end.x, bottom: end.y };
-    const badTop = crossing(top.concat(brows)).concat(top.filter(outside).map((b) => b.id));
+    const badTop = crossing(top.concat(brows)).concat(top.filter((b) => outside(b) || b.spills || (b.id === 'requestBtn' && b.height < 44)).map((b) => b.id));
     await g.page.click('#doneBtn');
     await revealed(g);
     // The longest words, so every message fits.
@@ -380,7 +407,7 @@ const only = process.argv[2];
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   if (only !== 'scores') await Promise.all([
     ...['mouse', 'touch', 'pen'].map((kind) => visit(browser, kind)),
-    picture(browser), turning(browser), layout(browser, SIZES.slice(0, 5)), layout(browser, SIZES.slice(5))
+    outlineHint(browser), picture(browser), turning(browser), layout(browser, SIZES.slice(0, 5)), layout(browser, SIZES.slice(5))
   ]);
   if (only !== 'visits') await Promise.all(BROWS.map((brow, i) => scores(browser, brow, i)));
   if (!only) await speed(browser); // on its own, so other tests do not slow it down

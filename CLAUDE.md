@@ -175,7 +175,8 @@ Update this section with every version.
 | Turning: brows keep their size | `75431e4` | Approved by the owner. |
 | Feedback notes (this file) | `dae432a` | Approved by the owner. The game did not change. |
 | Tool feel: wax, scissors, comb | `ddeceda` | Approved by the owner. It came from a tester's feedback. |
-| Step 4: scoring and reveal | This commit | The owner approved the plan first. |
+| Step 4: scoring and reveal | `0c5ed01` | Approved by the owner after an iPhone test. |
+| Clearer Outline button | This commit | The owner chose the name first. |
 
 - Steps 5 and 6 have not started.
 - All tools share one undo history, newest first. One stroke or one peel is one undo.
@@ -184,7 +185,7 @@ Update this section with every version.
 - The scissors face the cut. While cutting, they are see-through behind the tips, so hairs stay in view.
 - The comb brushes any way. The score uses where hairs grow and how long they are, never which way they point (`hair.grows`, not `hair.angle`).
 - Stars: half shape, a quarter symmetry, a quarter cleanliness. The limits are at the top of `js/scoring.js`. Untouched brows get 2 or 3 stars. Always at least 1.
-- Each kind of brow has one wish and one outline, in `js/requests.js`. The outline starts visible, and a tap on the card hides it. This choice is not saved.
+- Each kind of brow has one wish and one outline, in `js/requests.js`. The outline starts visible, and a tap on the card hides it. The card shows the wish, then "Outline: on" or "Outline: off". A hint explains it once per visit. This choice is not saved.
 - "Done" took the place of "New client". A new client is now 2 taps: "Done", then "Next client". If wax is on, "Done" asks to peel it first.
 - "Keep working" brings back the same view and every undo.
 - "Save picture" opens the share sheet on phones and downloads on computers. Where a page may not save files, such as the private test link, it shows the picture to press and hold.

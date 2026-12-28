@@ -15,7 +15,8 @@ const VERSIONS = [
   { name: 'cleanup', commit: '4b56730', saves: true },
   { name: 'step 3', commit: 'd27b458', saves: true },
   { name: 'turning', commit: '75431e4', saves: true },
-  { name: 'tool feel', commit: 'ddeceda', saves: true }
+  { name: 'tool feel', commit: 'ddeceda', saves: true },
+  { name: 'step 4', commit: '0c5ed01', saves: true }
 ];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
 let passed = 0;

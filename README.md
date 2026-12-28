@@ -28,7 +28,7 @@ and open `http://<your computer's address>:8000` on the device.
 - **Look closer:** pinch, or use the scroll wheel. Move with two fingers, a right-click drag, or the Move tool.
 - **Undo and redo:** use the arrow buttons, or Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z. All tools share one history, newest first.
 
-- **The wish:** each client asks for something, such as a soft natural arch. The dashed outline shows it. Tap the card to hide or show it.
+- **The wish:** each client asks for something, such as a soft natural arch. The dashed outline shows it. Tap the card to turn the outline on or off.
 - **Done:** see your stars and drag the slider to compare before and after. Then save the picture, keep working, or meet the next client.
 
 ### How the stars work

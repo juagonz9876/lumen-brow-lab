@@ -161,7 +161,7 @@ svg .line { fill: none; }
 }
 .hint.is-shown { opacity: 1; transform: translate(-50%, 0); }
 
-/* The client's wish. Tapping it shows or hides the outline. */
+/* The client's wish, and the outline switch. Tapping it shows or hides the outline. */
 .request {
   position: fixed;
   top: calc(62px + var(--safe-top));
@@ -175,10 +175,15 @@ svg .line { fill: none; }
   background: rgba(255, 250, 244, .94);
   box-shadow: 0 4px 16px rgba(140, 78, 72, .16), inset 0 0 0 1.5px rgba(217, 174, 104, .45);
   font-size: 15px;
-  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
   white-space: nowrap;
 }
 .request svg { width: 24px; height: 24px; }
+.request b, .request small { display: block; font-weight: 700; }
+.request small { color: var(--soft-ink); font-size: 13px; }
+.request[aria-pressed="false"] { background: rgba(243, 226, 218, .94); }
+.request[aria-pressed="false"] svg { fill: none; stroke: var(--soft-ink); }
 
 .btn {
   min-height: 48px;

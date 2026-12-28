@@ -43,6 +43,15 @@ function spy() {
       }
     }
   });
+  /** Every hint that was shown or hidden, with the time, so a slow computer cannot miss one. */
+  window.hints = [];
+  new MutationObserver(() => {
+    const hint = document.getElementById('hint');
+    if (!hint) return;
+    const text = hint.classList.contains('is-shown') ? hint.textContent : '';
+    const last = window.hints[window.hints.length - 1];
+    if (text !== (last ? last.text : '')) window.hints.push({ text, at: performance.now() });
+  }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   window.hairs = () => window.game.brows.sides[-1].concat(window.game.brows.sides[1]);
   /** Every value the tools can change, as text. Two equal texts mean two equal faces. */
   window.face = () => JSON.stringify(window.hairs().filter((h) => !(h.drawn && h.state === 1))

@@ -5,6 +5,7 @@
   const canvas = document.getElementById('stage');
   const scene = new Brow.scene.Scene(canvas);
   const MAX_PIXELS = 5000000; // keeps large, sharp screens smooth
+  const OUTLINE_HINT = 'Fill the dashed outline. Tap Outline to hide or show it.';
   const HINTS = {
     touch: 'The tips sit just above your finger. Press by a hair, then pull.',
     mouse: 'Press on a hair, then pull it away.',
@@ -50,6 +51,12 @@
       hintTimer = 0;
       ui.hint('');
     }, seconds * 1000);
+  }
+
+  function hush() {
+    clearTimeout(hintTimer);
+    hintTimer = 0;
+    ui.hint('');
   }
 
   function seat(seed) {
@@ -141,7 +148,10 @@
     else tool[name](p, kind);
     if (p) lookToward(p);
     const isFirst = name === 'down' && game.tools.id === 'tweezers' && !history.done.length && !history.undone.length;
-    if (isFirst) ui.hint(HINTS[kind] || HINTS.mouse);
+    if (isFirst) {
+      hush(); // this tip takes the place of any other
+      ui.hint(HINTS[kind] || HINTS.mouse);
+    }
     dirty = true;
   };
 
@@ -175,6 +185,7 @@
       audio.tap();
     },
     request() {
+      hush(); // they found it
       setOutline(!showsOutline);
       audio.tap();
     },
@@ -186,9 +197,7 @@
         say('Peel the wax first, or undo it.', 2.5);
         return;
       }
-      clearTimeout(hintTimer);
-      hintTimer = 0;
-      ui.hint('');
+      hush();
       place = camera.keepPlace();
       game.outlined = false;
       mood.winceLeft = 0;
@@ -259,5 +268,6 @@
   resize();
   camera.flyTo('near', 1.3);
   ui.setZoomed(true);
+  say(OUTLINE_HINT, 6); // once per visit, for the first client
   requestAnimationFrame(frame);
 })(window.Brow = window.Brow || {});
