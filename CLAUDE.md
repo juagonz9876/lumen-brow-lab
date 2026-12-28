@@ -172,7 +172,8 @@ Update this section with every version.
 | Project rules (this file) | `a557eaf` | Approved by the owner. |
 | Cleanup: tests and README | `4b56730` | Approved by the owner. The game did not change. |
 | Step 3: wax, scissors, pencil, comb | `d27b458` | Approved by the owner after a phone test. |
-| Turning: brows keep their size | This commit | The owner approved the plan first. |
+| Turning: brows keep their size | `75431e4` | Approved by the owner. |
+| Feedback notes (this file) | This commit | Notes only. The game did not change. |
 
 - Steps 4 to 6 have not started.
 - All tools share one undo history, newest first. One stroke or one peel is one undo.
@@ -186,3 +187,13 @@ Update this section with every version.
 - "Little Arch Studio" is a working title. The owner has not confirmed it.
 - Saved data is one localStorage entry, `little-arch-studio`. It holds only the mute setting so far. Never rename it without moving old saves across.
 - Raise the `?v=` number in `index.html` with every version, so browsers do not mix old and new files.
+
+### Owner feedback, not approved
+
+These came from someone who tested the game. Do not build any of them until the owner approves a plan for it.
+
+1. **Wax:** the strip keeps spreading, with no length limit, until the finger leaves the screen.
+2. **Brow tint:** a new thing to do with the eyebrows. It is not the parked "Lash mode".
+3. **Clients with pain levels:** keep it gentle. Some clients wince more. No score penalty and no timers.
+4. **Scissors:** the blades turn to face the direction they are cutting. They must not hide the hairs under them.
+5. **Comb:** it can brush the hairs in any direction. Section 7 now says "brush hairs upward", so that line would change.
