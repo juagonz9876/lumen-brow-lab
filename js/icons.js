@@ -1,0 +1,14 @@
+/* Line icons for the buttons, drawn as inline SVG. */
+(function (Brow) {
+  'use strict';
+  const icon = (body) => `<svg viewBox="0 0 32 32" aria-hidden="true">${body}</svg>`;
+
+  Brow.icons = {
+    tweezers: icon('<path d="M6 27C8 19 14 10 24 4l3 3C21 17 13 24 6 27z"/><path class="line" d="M6 27C12 21 19 14 25.500 5.500"/>'),
+    move: icon('<path d="M16 4l4 4.500h-8zM16 28l4-4.500h-8zM4 16l4.500-4v8zM28 16l-4.500-4v8z"/><path class="line" d="M16 9v14M9 16h14"/>'),
+    undo: icon('<path class="line" d="M12 7L6 13l6 6M7 13h11a7 7 0 0 1 0 14h-5"/>'),
+    redo: icon('<path class="line" d="M20 7l6 6-6 6M25 13H14a7 7 0 0 0 0 14h5"/>'),
+    sound: icon('<path d="M5 12.500h5l7-6v19l-7-6H5z"/><path class="line" d="M21.500 12a6 6 0 0 1 0 8M25 8.500a11 11 0 0 1 0 15"/>'),
+    muted: icon('<path d="M5 12.500h5l7-6v19l-7-6H5z"/><path class="line" d="M22 13l6 6M28 13l-6 6"/>')
+  };
+})(window.Brow = window.Brow || {});

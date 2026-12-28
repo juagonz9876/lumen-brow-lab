@@ -1,10 +1,10 @@
 /* Brow hairs: growing about 600 per brow, and drawing them in a few batches. */
 (function (Brow) {
   'use strict';
-  const { lerp, smooth, random, alpha } = Brow.util;
+  const { lerp, clamp, smooth, random, alpha } = Brow.util;
 
   const PER_BROW = 600;
-  const STATE = { GROWN: 0, DORMANT: 1 }; // dormant follicles are the gaps in a sparse brow
+  const STATE = { GROWN: 0, DORMANT: 1, PLUCKED: 2 }; // dormant follicles are gaps in a sparse brow
 
   /** Growth direction: upright at the inner end, sweeping flat toward the tail. */
   function growthAngle(t, v, slope) {
@@ -29,13 +29,13 @@
 
   function strayHair(rnd, shape) {
     const t = rnd.range(-0.1, 1.04);
-    const p = Brow.browShape.at(shape, Brow.util.clamp(t, 0, 1));
+    const p = Brow.browShape.at(shape, clamp(t, 0, 1));
     const below = rnd() < 0.74;
     const reach = 0.5 + Math.pow(rnd(), 1.5) * (below ? 13 : 9);
     return {
       x: lerp(shape.start, shape.end, t) + rnd.range(-2, 2),
       y: p.y + (below ? p.half + reach : -p.half - reach) + (below ? 1.5 : 0),
-      angle: growthAngle(Brow.util.clamp(t, 0, 1), below ? 0.8 : -0.8, p.slope) + rnd.bell() * 0.6,
+      angle: growthAngle(clamp(t, 0, 1), below ? 0.8 : -0.8, p.slope) + rnd.bell() * 0.6,
       length: rnd.range(4.2, 7.5),
       thickness: rnd.range(0.36, 0.58),
       stray: true
@@ -60,6 +60,7 @@
       hair.color = tones[hair.tone];
       hair.bend = rnd.range(0.04, 0.2) * hair.length;
       hair.side = side;
+      hair.loose = false; // true while a tool holds it, so the batches skip it
       if (side < 0) {
         hair.x = -hair.x;
         hair.angle = Math.PI - hair.angle;
@@ -85,48 +86,81 @@
     path.quadraticCurveTo(midX - nx * 0.9, midY - ny * 0.9, hair.x - nx, hair.y - ny);
   }
 
+  /** Distance from a point to a hair, treating the hair as a straight line. */
+  function distanceTo(hair, x, y) {
+    const cos = Math.cos(hair.angle);
+    const sin = Math.sin(hair.angle);
+    const along = clamp((x - hair.x) * cos + (y - hair.y) * sin, 0, hair.length);
+    return Math.hypot(x - hair.x - cos * along, y - hair.y - sin * along);
+  }
+
   class Brows {
     constructor(look) {
       const rnd = random(look.seed + 1000 + look.brow * 31);
       const shape = Brow.browShape.presets[look.brow];
       this.tones = Brow.palette.hairs[look.hair].brow;
       this.shadow = Brow.palette.skins[look.skin].deep;
-      this.hairs = growBrow(rnd, shape, -1, this.tones).concat(growBrow(rnd, shape, 1, this.tones));
-      this.batches = null;
+      this.sides = {
+        [-1]: growBrow(rnd, shape, -1, this.tones),
+        1: growBrow(rnd, shape, 1, this.tones)
+      };
+      this.batches = {};
+      this.version = { [-1]: 0, 1: 0 }; // goes up with each change, so cached pictures know
     }
 
-    /** Call after any hair changes, so the batches are rebuilt on the next draw. */
-    changed() {
-      this.batches = null;
+    /** Call after a hair on this side changes, so its batches are rebuilt. */
+    changed(side) {
+      this.batches[side] = null;
+      this.version[side]++;
     }
 
-    /** One path per hair tone, so 1,200 hairs need only a handful of draw calls. */
-    build() {
+    /** One path per hair tone, so 600 hairs need only a handful of draw calls. */
+    build(side) {
       const paths = this.tones.map(() => new Path2D());
-      for (const hair of this.hairs) {
-        if (hair.state === STATE.GROWN) trace(paths[hair.tone], hair);
+      for (const hair of this.sides[side]) {
+        if (hair.state === STATE.GROWN && !hair.loose) trace(paths[hair.tone], hair);
       }
-      this.batches = paths;
+      this.batches[side] = paths;
+      return paths;
     }
 
-    draw(ctx, lift) {
-      if (!this.batches) this.build();
+    draw(ctx, side) {
+      const paths = this.batches[side] || this.build(side);
       ctx.save();
-      ctx.translate(0.35, 0.7 - lift);
+      ctx.translate(0.35, 0.7);
       ctx.fillStyle = alpha(this.shadow, 0.2);
-      this.batches.forEach((path) => ctx.fill(path));
+      paths.forEach((path) => ctx.fill(path));
       ctx.translate(-0.35, -0.7);
       for (let tone = this.tones.length - 1; tone >= 0; tone--) {
         ctx.fillStyle = this.tones[tone];
-        ctx.fill(this.batches[tone]);
+        ctx.fill(paths[tone]);
       }
       ctx.restore();
     }
 
-    count() {
-      return this.hairs.reduce((sum, hair) => sum + (hair.state === STATE.GROWN ? 1 : 0), 0);
+    /** The one closest hair within reach, or null. Strays win near ties. */
+    pick(x, y, reach) {
+      let best = null;
+      let bestScore = reach;
+      for (const hair of this.sides[x < 0 ? -1 : 1]) {
+        if (hair.state !== STATE.GROWN) continue;
+        const score = distanceTo(hair, x, y) * (hair.stray ? 0.8 : 1);
+        if (score < bestScore) {
+          best = hair;
+          bestScore = score;
+        }
+      }
+      return best;
     }
   }
 
-  Brow.hairs = { Brows, STATE, PER_BROW };
+  /** Draws a single hair, for the few that are moving on their own. */
+  function drawOne(ctx, hair, color) {
+    ctx.fillStyle = color || hair.color;
+    ctx.beginPath();
+    trace(ctx, hair);
+    ctx.fill();
+  }
+
+  Brow.hairs = { Brows, STATE, drawOne };
 })(window.Brow = window.Brow || {});

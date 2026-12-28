@@ -51,14 +51,14 @@
     }
   }
 
-  function skinShading(ctx, skin, shape, mood) {
+  function skinShading(ctx, skin, shape) {
     const { cheek, depth } = shape;
     glow(ctx, 0, -92, 100, 62, skin.light, 0.6);
     for (const side of [-1, 1]) {
       glow(ctx, side * (cheek + 12), 10, 58, 210, skin.shade, 0.62);
       glow(ctx, side * 104, depth - 44, 78, 66, skin.shade, 0.55);
       glow(ctx, side * 74, 46, 40, 22, skin.light, 0.55);
-      glow(ctx, side * 84, 62, 52, 34, skin.blush, 0.42 + mood.cheek * 0.26);
+      glow(ctx, side * 84, 62, 52, 34, skin.blush, 0.42);
     }
     glow(ctx, 0, depth + 14, 90, 36, skin.shade, 0.6);
     glow(ctx, 0, depth - 28, 26, 14, skin.light, 0.5);
@@ -130,8 +130,8 @@
     }
   }
 
-  /** Draws the client without brows. Brow hairs are drawn on top by hairs.js. */
-  function draw(ctx, look, mood, gaze, scale) {
+  /** Everything that never moves. The scene keeps a picture of this and reuses it. */
+  function drawStill(ctx, look, scale) {
     const skin = Brow.palette.skins[look.skin];
     const shape = Brow.looks.faces[look.face];
     const path = outline(shape);
@@ -143,15 +143,21 @@
     ctx.fill(path);
     ctx.save();
     ctx.clip(path);
-    skinShading(ctx, skin, shape, mood);
+    skinShading(ctx, skin, shape);
     ctx.restore();
     nose(ctx, skin);
-    frown(ctx, skin, mood.squeeze);
     skinDetail(ctx, look, skin, scale);
-    Brow.eyes.draw(ctx, look, mood, gaze);
-    Brow.mouth.draw(ctx, look, mood);
     Brow.hairstyle.front(ctx, look);
   }
 
-  Brow.face = { draw };
+  /** Eyes, mouth, blush and frown. `tug` is how far each side's skin is being pulled. */
+  function drawLive(ctx, look, mood, gaze, tug) {
+    const skin = Brow.palette.skins[look.skin];
+    for (const side of [-1, 1]) glow(ctx, side * 84, 62, 52, 34, skin.blush, mood.cheek * 0.26);
+    frown(ctx, skin, mood.squeeze);
+    Brow.eyes.draw(ctx, look, mood, gaze, tug);
+    Brow.mouth.draw(ctx, look, mood);
+  }
+
+  Brow.face = { drawStill, drawLive };
 })(window.Brow = window.Brow || {});

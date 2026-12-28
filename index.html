@@ -6,7 +6,7 @@
   <meta name="description" content="A cozy brow studio game. Relax, shape and style brows, one hair at a time.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8e3dc">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <canvas id="stage" aria-label="Your client, seated in the brow studio"></canvas>
@@ -16,29 +16,46 @@
     <h1>Little Arch Studio</h1>
   </header>
 
-  <nav class="tray" id="tray" aria-label="Client preview">
-    <div class="tray-items" id="trayItems"></div>
+  <button class="round mute" id="muteBtn" type="button" aria-label="Turn sound off"></button>
+
+  <p class="hint" id="hint" role="status"></p>
+
+  <nav class="tray" id="tray" aria-label="Tools">
+    <div class="tray-items" id="tools"></div>
     <div class="tray-actions">
+      <button class="round" id="undoBtn" type="button" aria-label="Undo" disabled></button>
+      <button class="round" id="redoBtn" type="button" aria-label="Redo" disabled></button>
       <button class="btn btn-quiet" id="zoomBtn" type="button">Close-up</button>
       <button class="btn btn-gold" id="newFaceBtn" type="button">New client</button>
     </div>
   </nav>
 
-  <!-- Plain scripts, not ES modules: browsers block module imports on file:// pages. -->
-  <script src="js/util.js"></script>
-  <script src="js/palette.js"></script>
-  <script src="js/looks.js"></script>
-  <script src="js/studio.js"></script>
-  <script src="js/hairstyle.js"></script>
-  <script src="js/eyes.js"></script>
-  <script src="js/mouth.js"></script>
-  <script src="js/face.js"></script>
-  <script src="js/browshape.js"></script>
-  <script src="js/hairs.js"></script>
-  <script src="js/mood.js"></script>
-  <script src="js/camera.js"></script>
-  <script src="js/input.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/main.js"></script>
+  <!-- Plain scripts, not ES modules: browsers block module imports on file:// pages.
+       Raise ?v= with each release, so returning players never mix old and new files. -->
+  <script src="js/util.js?v=2"></script>
+  <script src="js/palette.js?v=2"></script>
+  <script src="js/icons.js?v=2"></script>
+  <script src="js/save.js?v=2"></script>
+  <script src="js/audio.js?v=2"></script>
+  <script src="js/history.js?v=2"></script>
+  <script src="js/looks.js?v=2"></script>
+  <script src="js/studio.js?v=2"></script>
+  <script src="js/hairstyle.js?v=2"></script>
+  <script src="js/eyes.js?v=2"></script>
+  <script src="js/mouth.js?v=2"></script>
+  <script src="js/face.js?v=2"></script>
+  <script src="js/browshape.js?v=2"></script>
+  <script src="js/hairs.js?v=2"></script>
+  <script src="js/mood.js?v=2"></script>
+  <script src="js/camera.js?v=2"></script>
+  <script src="js/effects.js?v=2"></script>
+  <script src="js/toolart.js?v=2"></script>
+  <script src="js/strand.js?v=2"></script>
+  <script src="js/tweezers.js?v=2"></script>
+  <script src="js/tools.js?v=2"></script>
+  <script src="js/scene.js?v=2"></script>
+  <script src="js/input.js?v=2"></script>
+  <script src="js/ui.js?v=2"></script>
+  <script src="js/main.js?v=2"></script>
 </body>
 </html>

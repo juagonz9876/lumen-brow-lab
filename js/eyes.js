@@ -127,11 +127,12 @@
     ctx.stroke();
   }
 
-  function drawOne(ctx, look, mood, gaze, side) {
+  function drawOne(ctx, look, mood, gaze, side, tug) {
     const eye = Brow.looks.eyes[look.eye];
     const skin = Brow.palette.skins[look.skin];
     const { upper, lower } = lids(eye, mood);
     ctx.save();
+    ctx.translate(tug.x * 0.4, tug.y * 0.4);
     ctx.scale(side, 1);
     ctx.translate(CENTER, 0);
     glow(ctx, 2, -10, 47, 27, mix(skin.shade, skin.blush, 0.4), 0.55);
@@ -152,9 +153,9 @@
     ctx.restore();
   }
 
-  function draw(ctx, look, mood, gaze) {
-    drawOne(ctx, look, mood, gaze, -1);
-    drawOne(ctx, look, mood, gaze, 1);
+  function draw(ctx, look, mood, gaze, tug) {
+    drawOne(ctx, look, mood, gaze, -1, tug[-1]);
+    drawOne(ctx, look, mood, gaze, 1, tug[1]);
   }
 
   Brow.eyes = { draw };

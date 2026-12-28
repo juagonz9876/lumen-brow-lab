@@ -1,106 +1,171 @@
-/* Starts the game and runs the frame loop. Draws only when something has changed. */
+/* Starts the game, connects the parts, and runs the frame loop. */
 (function (Brow) {
   'use strict';
-  const { palette, looks, browShape } = Brow;
-
+  const { ui, audio } = Brow;
   const canvas = document.getElementById('stage');
-  const ctx = canvas.getContext('2d', { alpha: false });
-  const camera = new Brow.camera.Camera();
-  const mood = new Brow.mood.Mood();
+  const scene = new Brow.scene.Scene(canvas);
   const MAX_PIXELS = 5000000; // keeps large, sharp screens smooth
+  const HINTS = {
+    touch: 'The tips sit just above your finger. Press by a hair, then pull.',
+    mouse: 'Press on a hair, then pull it away.',
+    pen: 'Press on a hair, then pull it away.'
+  };
 
-  let look = looks.randomLook(7);
-  let brows = new Brow.hairs.Brows(look);
+  /** Everything the tools and the scene share. */
+  const game = {
+    audio,
+    camera: new Brow.camera.Camera(),
+    mood: new Brow.mood.Mood(),
+    effects: new Brow.effects.Effects(),
+    history: new Brow.history.History(onHistory),
+    look: null,
+    brows: null,
+    tools: null
+  };
+  const { camera, mood, effects, history } = game;
+
   let dpr = 1;
+  let sharpness = 1; // lowered if the device struggles
+  let slowFrames = 0;
   let dirty = true;
   let last = 0;
 
-  const CHOICES = {
-    skin: { label: 'Skin', list: palette.skins },
-    eye: { label: 'Eyes', list: looks.eyes },
-    face: { label: 'Face', list: looks.faces },
-    brow: { label: 'Brows', list: browShape.presets }
-  };
+  function onHistory(state) {
+    ui.setHistory(state);
+    if (state.done.length) ui.hint('');
+  }
 
-  function refresh() {
-    brows = new Brow.hairs.Brows(look);
-    Object.keys(CHOICES).forEach((id) => Brow.ui.setValue(id, CHOICES[id].list[look[id]].name));
-    const name = mood.name;
-    Brow.ui.setValue('mood', name[0].toUpperCase() + name.slice(1));
+  function seat(seed) {
+    if (game.tools) game.tools.rest();
+    game.look = Brow.looks.randomLook(seed);
+    game.brows = new Brow.hairs.Brows(game.look);
+    history.clear();
+    mood.set('relaxed');
     dirty = true;
   }
 
-  function change(id) {
-    if (id === 'mood') {
-      const names = Brow.mood.names;
-      mood.set(names[(names.indexOf(mood.name) + 1) % names.length]);
-    } else {
-      look[id] = (look[id] + 1) % CHOICES[id].list.length;
-    }
-    refresh();
-  }
-
-  function newFace() {
-    look = looks.randomLook(Math.floor(Math.random() * 1e9));
-    mood.set('relaxed');
-    refresh();
-  }
-
-  function toggleZoom() {
-    const isNear = camera.scale > camera.home.scale * 1.15;
-    camera.flyTo(isNear ? 'home' : 'near', 0.8);
-  }
+  const isNear = () => camera.scale > camera.home.scale * 1.15;
 
   function resize() {
     const width = window.innerWidth;
     const height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(MAX_PIXELS / (width * height)));
+    dpr = sharpness * Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(MAX_PIXELS / (width * height)));
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    camera.resize(width, height, Brow.ui.inset());
-    draw(); // straight away, because resizing clears the canvas
+    camera.resize(width, height, ui.inset());
+    dirty = scene.draw(game, dpr); // straight away, because resizing clears the canvas
   }
 
-  function draw() {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    Brow.studio.draw(ctx, camera);
-    camera.apply(ctx, dpr);
-    Brow.face.draw(ctx, look, mood.face, mood.gaze, camera.scale);
-    brows.draw(ctx, mood.face.lift);
-    dirty = false;
+  /** Lowers the resolution one notch after a long run of slow frames. */
+  function watchSpeed(gap, wasBusy) {
+    slowFrames = wasBusy && gap > 0.042 && gap < 0.25 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+    if (slowFrames < 24 || sharpness < 0.6) return;
+    slowFrames = 0;
+    sharpness *= 0.8;
+    resize();
   }
 
+  let busy = false;
   function frame(time) {
-    const dt = Math.min((time - last) / 1000, 0.05);
+    const gap = (time - last) / 1000;
+    const dt = Math.min(gap, 0.05);
     last = time;
-    const moved = camera.update(dt);
-    const alive = mood.update(dt);
-    if (moved) Brow.ui.setZoomed((camera.flight ? camera.view === 'near' : camera.scale > camera.home.scale * 1.15));
-    if (dirty || moved || alive) draw();
+    watchSpeed(gap, busy);
+    const flying = camera.update(dt);
+    const feeling = mood.update(dt);
+    const sparkling = effects.update(dt);
+    const working = game.tools.update(dt);
+    busy = flying || feeling || sparkling || working || dirty;
+    if (busy) dirty = scene.draw(game, dpr);
     requestAnimationFrame(frame);
   }
 
-  const items = Object.keys(CHOICES).map((id) => ({ id, label: CHOICES[id].label }));
-  Brow.ui.build(items.concat({ id: 'mood', label: 'Mood' }), { item: change, newFace, zoom: toggleZoom });
+  function lookToward(p) {
+    const spot = camera.toFace(p.x, p.y);
+    mood.lookAt(spot.x, spot.y);
+  }
+
+  /** Passes a pointer event to the tool in hand. */
+  const toTool = (name) => (p, kind) => {
+    const tool = game.tools.current;
+    if (!tool) return;
+    tool[name](p, kind);
+    if (p) lookToward(p);
+    if (name === 'down' && !history.done.length && !history.undone.length) ui.hint(HINTS[kind] || HINTS.mouse);
+    dirty = true;
+  };
+
+  function chooseTool(id) {
+    game.tools.select(id);
+    ui.setTool(id);
+    audio.tap();
+    dirty = true;
+  }
+
+  function travel(direction) {
+    game.tools[direction]();
+    dirty = true;
+  }
+
+  ui.build(Brow.tools.LIST, {
+    tool: chooseTool,
+    undo: () => travel('undo'),
+    redo: () => travel('redo'),
+    mute() {
+      audio.setMuted(!audio.isMuted());
+      ui.setMuted(audio.isMuted());
+      audio.tap();
+    },
+    zoom() {
+      const goHome = isNear();
+      camera.flyTo(goHome ? 'home' : 'near', 0.8);
+      ui.setZoomed(!goHome);
+      audio.tap();
+    },
+    newFace() {
+      seat(Math.floor(Math.random() * 1e9));
+      audio.tap();
+    }
+  });
 
   Brow.input.attach(canvas, {
+    hasTool: () => Boolean(game.tools.current),
+    down: toTool('down'),
+    move: toTool('move'),
+    up: toTool('up'),
+    cancel: toTool('up'),
+    hover: toTool('hover'),
+    leave: toTool('leave'),
     pan(dx, dy) {
       camera.panBy(dx, dy);
       dirty = true;
     },
     zoom(x, y, factor) {
       camera.zoomAt(x, y, factor);
-      Brow.ui.setZoomed(camera.scale > camera.home.scale * 1.15);
+      ui.setZoomed(isNear());
       dirty = true;
-    },
-    hover(x, y) {
-      const p = camera.toFace(x, y);
-      mood.lookAt(p.x, p.y);
     }
   });
 
+  // A lifted finger, a mouse press or a key is what browsers accept as permission for sound.
+  for (const name of ['pointerdown', 'pointerup', 'keydown']) {
+    window.addEventListener(name, audio.unlock, { capture: true, passive: true });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    const key = e.key.toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    e.preventDefault();
+    travel(key === 'y' || e.shiftKey ? 'redo' : 'undo');
+  });
   window.addEventListener('resize', resize);
-  refresh();
+
+  seat(7);
+  game.tools = new Brow.tools.Toolbox(game);
+  ui.setTool('tweezers');
+  ui.setMuted(audio.isMuted());
   resize();
+  camera.flyTo('near', 1.3);
+  ui.setZoomed(true);
   requestAnimationFrame(frame);
 })(window.Brow = window.Brow || {});

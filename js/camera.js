@@ -63,6 +63,10 @@
       return { x: (px - this.focusX) / this.scale + this.x, y: (py - this.focusY) / this.scale + this.y };
     }
 
+    toScreen(x, y) {
+      return { x: (x - this.x) * this.scale + this.focusX, y: (y - this.y) * this.scale + this.focusY };
+    }
+
     /** Zooms by a factor while keeping the face point under (px, py) in place. */
     zoomAt(px, py, factor) {
       const before = this.toFace(px, py);

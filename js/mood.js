@@ -6,7 +6,7 @@
   // lid = eye openness, cheek = raised cheeks, squeeze = wince lines, lift = brow height.
   const MOODS = {
     relaxed: { lid: 1, cheek: 0.05, squeeze: 0, smile: 0.25, open: 0, lift: 0 },
-    wincing: { lid: 0, cheek: 0.6, squeeze: 1, smile: -0.4, open: 0.62, lift: -1.2 },
+    wincing: { lid: 0, cheek: 0.6, squeeze: 1, smile: -0.4, open: 0.62, lift: 0 },
     happy: { lid: 0.74, cheek: 0.62, squeeze: 0, smile: 1, open: 0.62, lift: 2.2 }
   };
   const BLINK = 0.17; // seconds
@@ -20,10 +20,18 @@
       this.look = { x: 0, y: 0 };
       this.untilBlink = 2.4;
       this.blink = 0;
+      this.winceLeft = 0;
+      this.flinch = 0; // 0..1, how hard a hair is being pulled right now
     }
 
     set(name) {
       this.name = name;
+    }
+
+    /** A quick wince that melts back to relaxed. */
+    wince(seconds) {
+      this.set('wincing');
+      this.winceLeft = seconds;
     }
 
     /** Glance toward a point in face space. */
@@ -34,6 +42,10 @@
 
     /** Moves toward the current mood. Returns true while something is still moving. */
     update(dt) {
+      if (this.winceLeft > 0) {
+        this.winceLeft -= dt;
+        if (this.winceLeft <= 0) this.set('relaxed');
+      }
       const goal = MOODS[this.name];
       const speed = 1 - Math.exp(-dt * (this.name === 'wincing' ? 22 : 9));
       let moving = false;
@@ -56,8 +68,9 @@
       this.blink = Math.max(0, this.blink - dt);
       Object.assign(this.face, this.now);
       const shut = Math.sin((this.blink / BLINK) * Math.PI);
-      this.face.lid = lerp(this.now.lid, 0.02, shut);
-      return moving || wasBlinking;
+      this.face.lid = lerp(this.now.lid, 0.02, shut) * (1 - this.flinch * 0.22);
+      this.face.squeeze = Math.max(this.now.squeeze, this.flinch * 0.35);
+      return moving || wasBlinking || this.winceLeft > 0;
     }
   }
 

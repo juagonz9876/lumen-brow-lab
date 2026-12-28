@@ -16,15 +16,28 @@ and open `http://<your computer's address>:8000` on the device.
 3. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`.
 4. Save. The game appears at `https://juagonz9876.github.io/lumen-brow-lab/` after a minute or so.
 
+## Play
+
+- **Pluck:** press on a hair and pull it away. Let go early and it springs back.
+- **Look closer:** pinch, or use the scroll wheel. Move with two fingers, a right-click drag, or the Move tool.
+- **Undo and redo:** use the arrow buttons, or Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z.
+
 ## Files
 
 | File | What it does |
 | --- | --- |
 | `index.html`, `style.css` | Page structure, buttons and tray |
 | `js/main.js` | Starts everything and runs the frame loop |
+| `js/scene.js` | Draws each frame, reusing pictures of the parts that stay still |
 | `js/input.js` | Mouse, touch and pencil through Pointer Events |
 | `js/camera.js` | Zoom and pan |
-| `js/ui.js` | Tray and buttons |
+| `js/ui.js`, `js/icons.js` | Tray, buttons and hint |
+| `js/tools.js` | The tool in hand, with undo and redo |
+| `js/tweezers.js`, `js/strand.js`, `js/toolart.js` | Tweezers behavior, the held hair, and how the tool looks |
+| `js/history.js` | Undo and redo history |
+| `js/effects.js` | Sparkles, flying hairs and springy skin |
+| `js/audio.js` | Sounds made with the Web Audio API |
+| `js/save.js` | Remembers choices in localStorage |
 | `js/hairs.js`, `js/browshape.js` | Growing and drawing 600 hairs per brow |
 | `js/face.js`, `js/eyes.js`, `js/mouth.js`, `js/hairstyle.js` | The client |
 | `js/mood.js` | Relaxed, wincing and happy, plus blinking and gaze |
@@ -38,7 +51,7 @@ browsers refuse to load modules when a page is opened straight from a folder.
 ## Progress
 
 - [x] 1. Face and hair rendering
-- [ ] 2. Tweezers with sound and undo
+- [x] 2. Tweezers with sound and undo
 - [ ] 3. Wax, scissors, pencil and comb
 - [ ] 4. Scoring and reveal
 - [ ] 5. Clients, coins and shop
