@@ -16,7 +16,8 @@ const VERSIONS = [
   { name: 'step 3', commit: 'd27b458', saves: true },
   { name: 'turning', commit: '75431e4', saves: true },
   { name: 'tool feel', commit: 'ddeceda', saves: true },
-  { name: 'step 4', commit: '0c5ed01', saves: true }
+  { name: 'step 4', commit: '0c5ed01', saves: true },
+  { name: 'outline', commit: '6dd97a2', saves: true }
 ];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
 let passed = 0;
@@ -26,6 +27,19 @@ function check(ok, name) {
   if (ok) passed++;
   else failed++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
+}
+
+/** Serves one client with one pencil stroke, and returns what the stars card says about coins. */
+async function serveOne(page) {
+  await page.waitForTimeout(1500); // the opening zoom
+  await page.click('[data-id=pencil]');
+  await page.mouse.move(420, 300);
+  await page.mouse.down();
+  await page.mouse.move(470, 300, { steps: 6 });
+  await page.mouse.up();
+  await page.click('#doneBtn');
+  await page.waitForSelector('#reveal:not([hidden])');
+  return page.innerText('#coins').then((text) => text.replace(/\s+/g, ' ').trim());
 }
 
 /** Rebuilds an earlier version from Git in a temporary folder. */
@@ -81,6 +95,7 @@ function serve() {
       page, errors, open,
       saved: () => page.evaluate((key) => localStorage.getItem(key), KEY),
       muted: async () => await page.getAttribute('#muteBtn', 'aria-label') === 'Turn sound on',
+      client: async () => (await page.getAttribute('#requestBtn', 'aria-label')).match(/Outline. (\w+) wants/)[1],
       runs: async () => !errors.length && await page.isVisible('#doneBtn')
     };
   };
@@ -103,6 +118,15 @@ function serve() {
       const word = muted ? 'muted' : 'sound on';
       check(await game.runs() && await game.muted() === muted, `${name}: ${word} is kept`);
       check(await game.saved() === before, `${name}: opening does not change the ${word} save`);
+      check(await game.client() === 'Clover', `${name}: ${word}, the first client is Clover`);
+      const news = await serveOne(game.page);
+      const [, added, total] = news.match(/\+(\d+).*Total (\d+)/) || [];
+      const save = JSON.parse(await game.saved());
+      check(added >= 12 && added === total && save.coins === Number(total) && save.turn === 1 && save.muted === muted,
+        `${name}: ${word}, coins start at 0, then "${news}"`);
+      const after = await game.saved();
+      await game.open(old);
+      check(!game.errors.length && await game.muted() === muted && await game.saved() === after, `${name}: ${word}, going back to that version keeps the coins`);
     }
   }
 

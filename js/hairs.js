@@ -127,7 +127,7 @@
 
   class Brows {
     constructor(look) {
-      const rnd = random(look.seed + 1000 + look.brow * 31);
+      const rnd = random(look.growth + 1000 + look.brow * 31);
       const shape = Brow.browShape.presets[look.brow];
       this.shape = shape;
       this.tones = Brow.palette.hairs[look.hair].brow;

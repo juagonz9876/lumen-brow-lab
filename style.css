@@ -312,6 +312,11 @@ svg .line { fill: none; }
 .words { font-size: 18px; font-weight: 700; outline: none; }
 .hint-line { color: var(--soft-ink); font-size: 14.5px; }
 .hint-line:empty { display: none; }
+.coins { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 8px; font-size: 14.5px; }
+.coins svg { width: 22px; height: 22px; fill: #f7d78c; stroke: var(--gold-deep); }
+.coins b { font-size: 17px; font-weight: 700; }
+.coins small { color: var(--soft-ink); font-size: 13px; }
+.coins .total { padding: 2px 10px; border-radius: 99px; background: #fbeadf; }
 .choices { width: 100%; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .choices .btn { grid-column: auto; }
 .choices .btn-gold { grid-column: 1 / -1; }

@@ -28,8 +28,15 @@ and open `http://<your computer's address>:8000` on the device.
 - **Look closer:** pinch, or use the scroll wheel. Move with two fingers, a right-click drag, or the Move tool.
 - **Undo and redo:** use the arrow buttons, or Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z. All tools share one history, newest first.
 
+- **The clients:** five made-up clients take turns. Some are more sensitive to tweezers and wax than others. It never changes the stars.
 - **The wish:** each client asks for something, such as a soft natural arch. The dashed outline shows it. Tap the card to turn the outline on or off.
 - **Done:** see your stars and drag the slider to compare before and after. Then save the picture, keep working, or meet the next client.
+
+- **Coins:** each client you work on pays 10 coins, plus a tip of 2 for each star. Coins are added when you tap Done, and are never taken away. There is no real money in the game.
+
+### Where your coins are kept
+
+Coins stay in this browser, on this device. Clearing the browser's data for this site clears them too.
 
 ### How the stars work
 
@@ -57,12 +64,13 @@ Combing, time and undo never change the stars. Every client gives at least one s
 | `js/history.js` | One undo and redo history for all tools |
 | `js/effects.js` | Sparkles, flying hairs and wax, a gentle shake, and springy skin |
 | `js/audio.js`, `js/toolsounds.js` | Sounds made with the Web Audio API |
-| `js/save.js` | Remembers choices in localStorage |
+| `js/save.js` | Remembers choices, coins and turns in localStorage |
 | `js/hairs.js`, `js/browshape.js` | Growing and drawing 600 hairs per brow |
 | `js/face.js`, `js/eyes.js`, `js/mouth.js`, `js/hairstyle.js` | The client |
 | `js/mood.js` | Relaxed, wincing and happy, plus blinking and gaze |
 | `js/requests.js` | The wish of each client and its outline |
 | `js/scoring.js` | Turns the finished brows into stars |
+| `js/clients.js`, `js/coins.js` | The five clients and their turns, and pay and tips |
 | `js/reveal.js`, `js/photo.js` | Stars, before and after slider, and the picture to save |
 | `js/looks.js`, `js/palette.js` | Face and eye shapes, and all colors |
 | `js/studio.js` | The studio background |

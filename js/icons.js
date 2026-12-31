@@ -13,6 +13,7 @@
     shown: icon('<path d="M3 16c4-6.500 8-9 13-9s9 2.500 13 9c-4 6.500-8 9-13 9S7 22.500 3 16z"/><circle class="line" cx="16" cy="16" r="4"/>'),
     hidden: icon('<path d="M3 16c4-6.500 8-9 13-9s9 2.500 13 9c-4 6.500-8 9-13 9S7 22.500 3 16z"/><path class="line" d="M6 27L26 5"/>'),
     star: icon('<path d="M16 3.500l3.900 8 8.700 1.200-6.300 6.100 1.500 8.700L16 23.300l-7.800 4.200 1.500-8.700-6.300-6.100 8.700-1.200z"/>'),
+    coin: icon('<circle cx="16" cy="16" r="12"/><path class="line" d="M10 18.500c3-6 9-6 12 0"/>'),
     undo: icon('<path class="line" d="M12 7L6 13l6 6M7 13h11a7 7 0 0 1 0 14h-5"/>'),
     redo: icon('<path class="line" d="M20 7l6 6-6 6M25 13H14a7 7 0 0 0 0 14h5"/>'),
     sound: icon('<path d="M5 12.500h5l7-6v19l-7-6H5z"/><path class="line" d="M21.500 12a6 6 0 0 1 0 8M25 8.500a11 11 0 0 1 0 15"/>'),

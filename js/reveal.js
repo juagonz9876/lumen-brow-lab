@@ -9,6 +9,14 @@
   const FIRST_STAR = 550;
   const BEHIND = ['tray', 'requestBtn', 'muteBtn']; // out of reach while the mirror is open
 
+  /** What this visit earned, and all coins together. */
+  function coinLine({ added, paid, isFirst, pay, tip, total }) {
+    let news = '<small>Shape a few hairs to earn coins.</small>';
+    if (added) news = `<b>+${added}</b><small>${isFirst ? `${pay} pay + ${tip} tip` : 'more tip'}</small>`;
+    else if (paid) news = `<small>Already paid: ${paid}</small>`;
+    return `${Brow.icons.coin}${news}<span class="total">Total ${total}</span>`;
+  }
+
   class Reveal {
     /** `on` holds what the buttons do: keep() and next(). */
     constructor(game, on) {
@@ -28,13 +36,16 @@
       return Boolean(this.result);
     }
 
-    open(before) {
+    /** Scores the brows and starts the reveal. `pay` turns the stars into coins. */
+    open(before, pay) {
       const { game } = this;
       const { brows, request } = game;
       this.result = Brow.scoring.score(brows.sides, request.shape);
       this.before = before;
       this.after = photo.remember(brows);
       this.picture = null;
+      this.coins = pay(this.result.stars);
+      $('coins').innerHTML = coinLine(this.coins);
       $('words').textContent = this.result.words;
       $('hintLine').textContent = this.result.hint;
       $('stars').setAttribute('aria-label', `${this.result.stars} of 5 stars`);
@@ -50,6 +61,7 @@
       this.slide(0.5);
       audio.sparkle();
       for (let i = 0; i < this.result.stars; i++) this.later(() => audio.star(i), FIRST_STAR + i * STAR_GAP);
+      if (this.coins.added) this.later(() => audio.coin(), FIRST_STAR + this.result.stars * STAR_GAP + 120);
       // Made ready early, because phones only allow saving straight after a tap.
       this.later(() => this.makePicture(), FIRST_STAR + 5 * STAR_GAP + 300);
       $('words').focus({ preventScroll: true });

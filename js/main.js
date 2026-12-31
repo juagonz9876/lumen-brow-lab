@@ -1,7 +1,7 @@
 /* Starts the game, connects the parts, and runs the frame loop. */
 (function (Brow) {
   'use strict';
-  const { ui, audio } = Brow;
+  const { ui, audio, coins } = Brow;
   const canvas = document.getElementById('stage');
   const scene = new Brow.scene.Scene(canvas);
   const MAX_PIXELS = 5000000; // keeps large, sharp screens smooth
@@ -19,6 +19,8 @@
     mood: new Brow.mood.Mood(),
     effects: new Brow.effects.Effects(),
     history: new Brow.history.History(onHistory),
+    client: null,
+    turn: 0, // counts clients, so it also says who comes next
     look: null,
     brows: null,
     request: null,
@@ -36,6 +38,7 @@
   let hintTimer = 0;
   let showsOutline = true; // the player's choice
   let before = []; // the hairs this client arrived with
+  let paid = 0; // coins this client has given so far
   let place = null; // the view to come back to after the reveal
 
   function onHistory(state) {
@@ -43,13 +46,14 @@
     if (state.done.length && !hintTimer) ui.hint('');
   }
 
-  /** Shows a kind word for a few seconds. */
-  function say(text, seconds) {
+  /** Shows a kind word for a few seconds, then does `next` if nothing else was said. */
+  function say(text, seconds, next) {
     clearTimeout(hintTimer);
     ui.hint(text);
     hintTimer = setTimeout(() => {
       hintTimer = 0;
-      ui.hint('');
+      if (next) next();
+      else ui.hint('');
     }, seconds * 1000);
   }
 
@@ -59,21 +63,30 @@
     ui.hint('');
   }
 
-  function seat(seed) {
+  function seat(turn) {
     if (game.tools) game.tools.clear();
-    game.look = Brow.looks.randomLook(seed);
+    game.turn = turn;
+    game.client = Brow.clients.at(turn);
+    game.look = game.client.look;
+    paid = 0;
     game.brows = new Brow.hairs.Brows(game.look);
     game.request = Brow.requests.forLook(game.look);
     before = Brow.photo.remember(game.brows);
     setOutline(showsOutline);
     history.clear();
+    mood.feel(game.client.feels);
     mood.set('relaxed');
     dirty = true;
   }
 
+  /** The client says hello and asks for something. It fades by itself. */
+  function greet(next) {
+    say(`${game.client.name}: ${game.client.wish}, please.`, 3.5, next);
+  }
+
   function setOutline(isShown) {
     showsOutline = game.outlined = isShown;
-    ui.setRequest(game.request.text, isShown);
+    ui.setRequest(game.request.text, isShown, game.client.name);
     dirty = true;
   }
 
@@ -204,7 +217,11 @@
       mood.set('happy');
       mood.lookAt(0, 0);
       camera.flyTo('home', 0.8);
-      reveal.open(before);
+      reveal.open(before, (stars) => {
+        const visit = coins.earn({ stars, hasWorked: history.done.length > 0, paid, turn: game.turn });
+        paid = visit.paid;
+        return visit;
+      });
       dirty = true;
     }
   });
@@ -222,9 +239,10 @@
     next() {
       reveal.close();
       audio.tap();
-      seat(Math.floor(Math.random() * 1e9));
+      seat(game.turn + 1);
       camera.flyTo('near', 1.1);
       ui.setZoomed(true);
+      greet();
     }
   });
 
@@ -261,13 +279,13 @@
   });
   window.addEventListener('resize', resize);
 
-  seat(7);
+  seat(Brow.clients.savedTurn());
   game.tools = new Brow.tools.Toolbox(game);
   ui.setTool('tweezers');
   ui.setMuted(audio.isMuted());
   resize();
   camera.flyTo('near', 1.3);
   ui.setZoomed(true);
-  say(OUTLINE_HINT, 6); // once per visit, for the first client
+  greet(() => say(OUTLINE_HINT, 6)); // the outline is explained once per visit
   requestAnimationFrame(frame);
 })(window.Brow = window.Brow || {});

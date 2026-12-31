@@ -20,15 +20,11 @@ const revealed = async (g) => {
 async function meet(g, brow, nth = 0) {
   await g.page.click('#doneBtn');
   await revealed(g);
-  await g.page.evaluate(([name, skip]) => {
-    let seed = 100;
-    for (let left = skip; ; seed++) {
-      if (Brow.browShape.presets[Brow.looks.randomLook(seed).brow].name === name && left-- === 0) break;
-    }
-    const { random } = Math;
-    Math.random = () => (seed + 0.5) / 1e9; // the next client only
+  await g.page.evaluate(([name, rounds]) => {
+    const { LIST } = Brow.clients;
+    const place = LIST.findIndex(({ look }) => Brow.browShape.presets[look.brow].name === name);
+    window.game.turn = rounds * LIST.length + place - 1; // so this client comes next
     document.getElementById('nextBtn').click();
-    Math.random = random;
   }, [brow, nth]);
   await settled(g);
 }
@@ -109,16 +105,16 @@ async function scores(browser, brow, first) {
   await g.page.screenshot({ path: path.join(process.env.SHOTS, `finished-${brow}.png`) });
 }
 
-/** The first-time hint fades by itself, and gives way to the tweezers tip. */
+/** After the greeting, the first-time hint fades by itself. A press gives way to the tweezers tip. */
 async function outlineHint(browser) {
   const quiet = await open(browser, 'touch');
-  await quiet.page.waitForFunction(() => window.hints.length > 1, null, { timeout: 15000 });
-  const [shown, gone] = await quiet.page.evaluate(() => window.hints);
+  await quiet.page.waitForFunction(() => window.hints.length > 2, null, { timeout: 20000 });
+  const [, shown, gone] = await quiet.page.evaluate(() => window.hints);
   const seconds = (gone.at - shown.at) / 1000;
   check(/dashed outline/.test(shown.text) && gone.text === '' && seconds > 5.5, `hint: it fades by itself after ${seconds.toFixed(1)} seconds`);
   await quiet.page.click('#requestBtn');
   await quiet.page.click('#requestBtn');
-  check((await quiet.page.evaluate(() => window.hints.length)) === 2, 'hint: it shows only once');
+  check((await quiet.page.evaluate(() => window.hints.length)) === 3, 'hint: it shows only once');
 
   const busy = await open(browser, 'touch');
   const [hair] = await busy.page.evaluate(() => window.hairs().filter((h) => h.state === 0).slice(0, 1).map((h) => window.onScreen(h.x, h.y)));
@@ -137,7 +133,7 @@ async function visit(browser, kind) {
   const card = async () => (await page.innerText('#requestBtn')).split('\n').map((line) => line.trim()).filter(Boolean).join(' / ');
   const wish = await page.evaluate(() => window.game.request.text);
   check(await card() === `${wish} / Outline: on`, `${kind}: the card says "${await card()}"`);
-  check(/Fill the dashed outline. Tap Outline/.test((await page.evaluate(() => window.hints[0] || { text: '' })).text), `${kind}: a first-time hint explains it`);
+  check((await page.evaluate(() => window.hints[0] || { text: '' })).text === `Clover: ${wish}, please.`, `${kind}: the client asks for it first`);
   await page.click('#requestBtn');
   check(await card() === `${wish} / Outline: off` && (await g.state()).hint === '', `${kind}: after a tap it says "${await card()}", and the hint goes away`);
   check(!(await outlined()) && await page.getAttribute('#requestBtn', 'aria-pressed') === 'false', `${kind}: a tap on the card hides it`);
@@ -224,7 +220,7 @@ async function visit(browser, kind) {
   check(!(await outlined()) && await page.isHidden('#reveal'), `${kind}: a hidden outline stays hidden, and Escape means Keep working`);
   const heard = await page.evaluate(() => window.sounds);
   check(heard.includes('sparkle') && heard.includes('tap'), `${kind}: the reveal has sound`);
-  check(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('little-arch-studio')) || {}).length === 0), `${kind}: nothing new is saved`);
+  check(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('little-arch-studio'))).sort().join()) === 'coins,turn', `${kind}: only the coins and the turn are saved`);
 }
 
 /** Size of a JPEG, read from the file itself. */
@@ -323,11 +319,13 @@ async function layout(browser, sizes) {
     await g.page.evaluate(() => {
       document.getElementById('words').textContent = 'Looking good! I like where this is going.';
       document.getElementById('hintLine').textContent = 'The outline still has room for a few more hairs.';
+      document.getElementById('coins').querySelector('small').outerHTML = '<b>+20</b><small>10 pay + 10 tip</small>';
+      document.querySelector('#coins .total').textContent = 'Total 999999';
     });
     await g.wait(80);
-    const list = await boxes('#mirror, #stars, #words, #hintLine, #photoBtn, #keepBtn, #nextBtn');
+    const list = await boxes('#mirror, #stars, #words, #hintLine, #coins, #photoBtn, #keepBtn, #nextBtn');
     const small = list.filter((b) => /Btn/.test(b.id) && (b.width < 44 || b.height < 44)).map((b) => `${b.id} small`);
-    const spill = list.filter((b) => /Btn|words|hint/.test(b.id) && b.spills).map((b) => `${b.id} spills`);
+    const spill = list.filter((b) => /Btn|words|hint|coins/.test(b.id) && b.spills).map((b) => `${b.id} spills`);
     const mirror = list.find((b) => b.id === 'mirror');
     const bad = badTop.concat(crossing(list), list.filter(outside).map((b) => b.id), small, spill, mirror.height < 150 ? ['mirror small'] : []);
     check(!bad.length, `layout: card and reveal fit at ${width} x ${height}, mirror ${mirror.width.toFixed(0)} x ${mirror.height.toFixed(0)} ${bad.join()}`);

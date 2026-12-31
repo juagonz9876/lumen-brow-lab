@@ -9,8 +9,8 @@
 For each version, in this order:
 
 1. **Plan.** Show the owner a short plan first.
-2. **Build and test.** Do not commit to `main`.
-3. **Report.** Send the full report (section 2).
+2. **Build and test.** Only in the working copy on the PC. Do not commit to `main`.
+3. **Report.** Send the full report (section 2) before any upload.
 4. **Wait.** The owner tests, then approves that exact version.
 5. **Upload and check.** Follow "After approval" in section 2, then stop.
 
@@ -18,25 +18,29 @@ For each version, in this order:
 - If anything changes after approval, it is a new version and needs a new approval.
 - "Next", or a request to build something, is not approval to commit.
 - Do not start another version until the owner approves it.
+- Never change what the owner has not asked for. If something should change, tell the owner and wait.
 - Fixes, README edits and changes to this file follow the same rules.
 - Every push to `main` goes live on GitHub Pages.
 - A private test link may be updated before approval, so the owner can test. It is not the live site.
 
 ### Data and privacy
 
-- Made-up data only. Never use real names, places, amounts or personal details in code, tests, screenshots or documents.
+- Made-up data only. Never use real names, places, amounts or personal details in code, tests, screenshots, documents or Git history.
 - The repository is public. Never add emails, keys or other personal data.
-- Free, works offline, no accounts, no servers, no analytics.
+- Free, no accounts, no servers, no analytics, no outside scripts.
+- Works offline from a downloaded folder. Offline play from the live site is not built. Do not build it until the owner approves it.
 
 ### Safety
 
 - Every optional feature is off by default.
-- Keep all tests, `CLAUDE.md` and saved data. Never delete them.
+- Keep all tests, `CLAUDE.md`, `STATUS.md` and saved data. Never delete them.
 - Delete only temporary files you created yourself.
 
 ### Writing and commits
 
-- Use plain language in everything written to the owner. Short sentences.
+- Use plain language in everything written to the owner. Short sentences. Say what you do not know.
+- Other languages only if the owner asks.
+- Keep `STATUS.md` up to date after every change, and say "STATUS.md updated" in every report. It is private, so it stays outside this repository. Mark anything unsure. Its sections: live version, waiting for approval, done by step, tester's ideas, known problems, not built yet, decisions with dates, and parked and planned ideas.
 - Keep this file updated after every version, so it carries the project's memory (section 12).
 - One commit per approved version, with a short message.
 - Never put a Claude session link in a commit message.
@@ -66,7 +70,7 @@ Include every item, every time:
 ### When something fails
 
 - Say exactly which check failed, what differed, and whether a repeat passes.
-- Do not hide failures, or call them flaky without evidence.
+- Do not hide failures. Never call a failure flaky without evidence.
 
 ## 3. Build order
 
@@ -76,8 +80,12 @@ Build in this order. Each step is one version. Pause after each one so the owner
 2. Tweezers with sound and undo
 3. Other tools: wax, scissors, brow pencil and comb
 4. Scoring and reveal
-5. Clients, coins and shop
+5. Clients, coins and shop, as two versions:
+   - 5A: clients, pain levels, coins and tips
+   - 5B: the shop
 6. Responsive and touch polish
+
+After 5A comes a small step of its own: the legal and accessibility plan (section 12). Start it, and 5B, only when the owner asks.
 
 ## 4. Limits
 
@@ -88,6 +96,7 @@ Build in this order. Each step is one version. Pause after each one so the owner
 
 ## 5. Goal and look
 
+- A brow-and-lash salon game. So far it has brows only. Lash mode stays parked (section 11).
 - A relaxing, satisfying game where the player is a brow technician.
 - Game feel is the top priority.
 - Soft blush, cream and gold palette, one clean rounded font, and a cozy boutique-studio background.
@@ -95,7 +104,7 @@ Build in this order. Each step is one version. Pause after each one so the owner
 
 ## 6. Platforms and input
 
-- Works on desktop (mouse), phone, and iPad (touch and Apple Pencil).
+- It must work on iPhone Safari first, then iPad Safari (touch and Apple Pencil), Android Chrome and desktop (mouse).
 - Pointer Events only.
 - A responsive canvas fills the screen, with `touch-action: none`.
 - Buttons are at least 44px.
@@ -176,9 +185,15 @@ Update this section with every version.
 | Feedback notes (this file) | `dae432a` | Approved by the owner. The game did not change. |
 | Tool feel: wax, scissors, comb | `ddeceda` | Approved by the owner. It came from a tester's feedback. |
 | Step 4: scoring and reveal | `0c5ed01` | Approved by the owner after an iPhone test. |
-| Clearer Outline button | This commit | The owner chose the name first. |
+| Clearer Outline button | `6dd97a2` | Approved by the owner. Confirmed clear on an iPhone. |
+| Step 5A: clients and coins | This commit | The owner approved the plan first. |
 
-- Steps 5 and 6 have not started.
+- Step 5 is two versions. 5A is clients, pain levels, coins and tips. 5B is the shop, and has not started. Step 6 has not started.
+- The five clients are in `js/clients.js`: Clover, Maple, Wren, Pippin and Juniper. They take turns in that order, one for each kind of brow. Faces stay the same. Hairs grow differently on each turn.
+- Clients have a name and a wish, nothing more. Stories and personalities stay parked.
+- Pain levels are in `js/mood.js`: Clover and Maple calm, Wren and Pippin tender, Juniper extra tender. Only tweezers and wax cause a wince. Tools never wait for it. Extra tender looks sensitive, never really hurt: a longer wince with a closed mouth. No label, score penalty, timer or meter.
+- Coins are in `js/coins.js`: 10 for a client and 2 for each star, added at "Done". Keep working adds only the difference. Coins are never taken away. Untouched brows earn nothing.
+- Planned for 5B: fresh roses 20, gold tweezers 30, string lights 35, wide comb 40, blush curtains 45, quick wax 50. The shop opens from the stars card. Two taps to buy.
 - All tools share one undo history, newest first. One stroke or one peel is one undo.
 - The brow pencil stops at 200 hairs per brow, with a kind message. Tweezers, scissors, wax and comb work on pencil hairs like on real ones. Removing some makes room for new ones.
 - One wax strip at a time, with no length limit. Pressing it before it sets pulls nothing.
@@ -197,12 +212,20 @@ Update this section with every version.
 - Offline play from the live site is not built. If the owner approves it, it is its own version.
 - The owner once saw a pinch-zoom problem on an iPhone. It went away. If it returns, ask what happened just before.
 - "Little Arch Studio" is a working title. The owner has not confirmed it.
-- Saved data is one localStorage entry, `little-arch-studio`. It holds only the mute setting so far. Never rename it without moving old saves across.
+- Saved data is one localStorage entry, `little-arch-studio`. It holds `muted`, `coins` and `turn`. Always change it through `js/save.js`, which reads the newest save first, so two open tabs lose nothing. A bad number counts as 0. Never rename it without moving old saves across.
 - Raise the `?v=` number in `index.html` with every version, so browsers do not mix old and new files.
+
+### Legal and accessibility plan, not started
+
+A plan only, no code. Its own small step after 5A, when the owner asks. It covers:
+
+- A privacy statement, and as-is and no-warranty wording.
+- A license choice, with reasons.
+- Keyboard use, color contrast, labels for icons, and zoom to 200%.
+- A list of questions for a lawyer, kept outside this repository.
 
 ### Owner feedback, not built
 
-These came from someone who tested the game. The owner has settled the plans, but do not build either one until the owner starts that version.
+This came from someone who tested the game. The owner has settled the plan, but do not build it until the owner starts that version.
 
 1. **Brow tint:** a soft color on the brow hairs only, off until the player chooses it. One coat is one undo. It shares the Pencil button. Its own version, after step 5. It is not the parked "Lash mode".
-2. **Clients with pain levels:** part of step 5. Some clients wince more and relax a little later. No score penalty, no timers, no meter and no backstory.

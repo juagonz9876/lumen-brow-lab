@@ -58,11 +58,11 @@
   }
 
   /** The client's wish, and under it whether the outline is on. A tap switches the outline. */
-  function setRequest(text, isShown) {
+  function setRequest(text, isShown, name) {
     $('requestBtn').innerHTML = `${isShown ? icons.shown : icons.hidden}
       <span><b>${text}</b><small>Outline: ${isShown ? 'on' : 'off'}</small></span>`;
     $('requestBtn').setAttribute('aria-pressed', String(isShown));
-    $('requestBtn').setAttribute('aria-label', `Outline. This client wants: ${text}`);
+    $('requestBtn').setAttribute('aria-label', `Outline. ${name} wants: ${text}`);
   }
 
   /** Shows a short tip above the tray. Pass an empty string to hide it. */

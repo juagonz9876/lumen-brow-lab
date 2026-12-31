@@ -6,10 +6,20 @@
   // lid = eye openness, cheek = raised cheeks, squeeze = wince lines, lift = brow height.
   const MOODS = {
     relaxed: { lid: 1, cheek: 0.05, squeeze: 0, smile: 0.25, open: 0, lift: 0 },
-    wincing: { lid: 0, cheek: 0.6, squeeze: 1, smile: -0.4, open: 0.62, lift: 0 },
     happy: { lid: 0.74, cheek: 0.62, squeeze: 0, smile: 1, open: 0.62, lift: 2.2 }
   };
-  const BIG_WINCE = Object.assign({}, MOODS.wincing, { open: 1, smile: -0.6, cheek: 0.85 }); // for wax
+  const WINCE = { lid: 0, cheek: 0.6, squeeze: 1, smile: -0.4, open: 0.62, lift: 0 };
+  const BIG_WINCE = Object.assign({}, WINCE, { open: 1, smile: -0.6, cheek: 0.85 });
+  // Eyes shut and cheeks up, but a small mouth: it looks sensitive, never really hurt.
+  const SHY_WINCE = { lid: 0, cheek: 0.72, squeeze: 0.8, smile: -0.1, open: 0, lift: 0 };
+
+  // How sensitive a client is. seconds = how long a wince lasts, brace = how far the eyes close
+  // while a hair or the wax is pulled, ease = how quickly the face relaxes (lower is slower).
+  const FEELS = {
+    calm: { brace: 0.22, ease: 9, pluck: { face: WINCE, seconds: 0.5 }, peel: { face: BIG_WINCE, seconds: 0.95 } },
+    tender: { brace: 0.42, ease: 7, pluck: { face: WINCE, seconds: 0.8 }, peel: { face: WINCE, seconds: 1.3 } },
+    extra: { brace: 0.62, ease: 5, pluck: { face: SHY_WINCE, seconds: 1.1 }, peel: { face: SHY_WINCE, seconds: 1.7 } }
+  };
   const BLINK = 0.17; // seconds
 
   class Mood {
@@ -22,7 +32,8 @@
       this.untilBlink = 2.4;
       this.blink = 0;
       this.winceLeft = 0;
-      this.big = false;
+      this.feels = FEELS.calm;
+      this.wincing = WINCE; // the face of the current wince
       this.flinch = 0; // 0..1, how hard a hair is being pulled right now
     }
 
@@ -30,10 +41,16 @@
       this.name = name;
     }
 
-    /** A quick wince that melts back to relaxed. */
-    wince(seconds, big) {
+    /** Sets how sensitive this client is: calm, tender or extra. */
+    feel(name) {
+      this.feels = FEELS[name];
+    }
+
+    /** A wince that melts back to relaxed. `cause` is pluck or peel. */
+    wince(cause) {
+      const { face, seconds } = this.feels[cause];
       this.set('wincing');
-      this.big = Boolean(big);
+      this.wincing = face;
       this.winceLeft = seconds;
     }
 
@@ -49,8 +66,8 @@
         this.winceLeft -= dt;
         if (this.winceLeft <= 0) this.set('relaxed');
       }
-      const goal = this.name === 'wincing' && this.big ? BIG_WINCE : MOODS[this.name];
-      const speed = 1 - Math.exp(-dt * (this.name === 'wincing' ? 22 : 9));
+      const goal = this.name === 'wincing' ? this.wincing : MOODS[this.name];
+      const speed = 1 - Math.exp(-dt * (this.name === 'wincing' ? 22 : this.feels.ease));
       let moving = false;
       for (const key in goal) {
         const gap = goal[key] - this.now[key];
@@ -71,11 +88,11 @@
       this.blink = Math.max(0, this.blink - dt);
       Object.assign(this.face, this.now);
       const shut = Math.sin((this.blink / BLINK) * Math.PI);
-      this.face.lid = lerp(this.now.lid, 0.02, shut) * (1 - this.flinch * 0.22);
+      this.face.lid = lerp(this.now.lid, 0.02, shut) * (1 - this.flinch * this.feels.brace);
       this.face.squeeze = Math.max(this.now.squeeze, this.flinch * 0.35);
       return moving || wasBlinking || this.winceLeft > 0;
     }
   }
 
-  Brow.mood = { Mood, names: Object.keys(MOODS) };
+  Brow.mood = { Mood };
 })(window.Brow = window.Brow || {});

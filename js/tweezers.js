@@ -139,7 +139,7 @@
       hair.loose = false;
       history.commit([{ hair, after: { state: STATE.PLUCKED } }]);
       this.game.brows.changed(hair.side);
-      mood.wince(0.5);
+      mood.wince('pluck');
       audio.pluck();
       if (navigator.vibrate) navigator.vibrate(8);
     }

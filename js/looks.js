@@ -1,7 +1,6 @@
-/* Face shapes, eye shapes and the recipe for a random client. */
+/* Face shapes and eye shapes. The clients in clients.js pick from these. */
 (function (Brow) {
   'use strict';
-  const { palette } = Brow;
 
   // Half widths of the face at the forehead, cheeks and jaw, then chin width and chin depth.
   const faces = [
@@ -21,26 +20,5 @@
     { name: 'Soft', w: 34, top: 20, bottom: 11.5, tilt: -3, crease: 7, iris: 14.5 }
   ];
 
-  const styles = ['bun', 'bob', 'waves', 'curls', 'crop'];
-
-  /** Builds a full random look from one seed. */
-  function randomLook(seed) {
-    const rnd = Brow.util.random(seed);
-    const index = (list) => Math.floor(rnd() * list.length);
-    return {
-      seed,
-      skin: index(palette.skins),
-      face: index(faces),
-      eye: index(eyes),
-      brow: index(Brow.browShape.presets),
-      hair: index(palette.hairs),
-      iris: index(palette.irises),
-      band: index(palette.bands),
-      style: rnd.pick(styles),
-      freckles: rnd() < 0.35,
-      mole: rnd() < 0.3 ? rnd.pick([-1, 1]) : 0
-    };
-  }
-
-  Brow.looks = { faces, eyes, styles, randomLook };
+  Brow.looks = { faces, eyes };
 })(window.Brow = window.Brow || {});

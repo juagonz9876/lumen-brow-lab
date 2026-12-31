@@ -184,7 +184,7 @@
       history.forget(strip);
       if (hairs.length) history.commit(hairs.map((hair) => ({ hair, after: { state: STATE.PLUCKED } })));
       [-1, 1].forEach((side) => brows.changed(side));
-      mood.wince(0.95, true);
+      mood.wince('peel');
       audio.rip();
       if (navigator.vibrate) navigator.vibrate([12, 20, 18]);
     }

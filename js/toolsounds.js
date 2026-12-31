@@ -65,6 +65,10 @@
     tone('sine', pitch * 2.01, pitch * 2, 0.04, 0.34);
   }
 
+  function coin() {
+    [1976, 2637].forEach((pitch, i) => tone('triangle', pitch, pitch, 0.07, 0.26, 0.004, i * 0.07));
+  }
+
   Object.assign(Brow.audio, {
     rub,
     snip: when(snip),
@@ -72,6 +76,7 @@
     ready: when(ready),
     sparkle: when(sparkle),
     star: when(star),
+    coin: when(coin),
     squish: when(() => {
       puff(380, 0.3, 0.12);
       tone('sine', 210, 150, 0.12, 0.12, 0.01);
