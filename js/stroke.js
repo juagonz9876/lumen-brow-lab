@@ -24,8 +24,13 @@
       this.shown = 0;
     }
 
+    /** How much wider than usual the tool works. The wide comb changes this. */
+    get wider() {
+      return 1;
+    }
+
     get radius() {
-      return this.reach[this.kind] / this.game.camera.scale;
+      return (this.reach[this.kind] * this.wider) / this.game.camera.scale;
     }
 
     place(p, kind) {
@@ -125,7 +130,7 @@
       ctx.strokeStyle = `rgba(255,250,240,${0.75 * this.shown})`;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(this.tip.x, this.tip.y, this.reach[this.kind], 0, Math.PI * 2);
+      ctx.arc(this.tip.x, this.tip.y, this.reach[this.kind] * this.wider, 0, Math.PI * 2);
       ctx.stroke();
     }
 

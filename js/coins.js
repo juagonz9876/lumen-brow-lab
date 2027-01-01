@@ -1,4 +1,4 @@
-/* Pay and tips. Coins come only from playing, and are never taken away. */
+/* Pay and tips. Coins come only from playing. Only the shop spends them. */
 (function (Brow) {
   'use strict';
   const { save } = Brow;

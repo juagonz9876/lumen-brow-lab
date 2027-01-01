@@ -11,6 +11,7 @@
     pen: { reach: 17, pull: 44, lift: 0, angle: 0.85 },
     touch: { reach: 32, pull: 54, lift: 54, angle: 1.4 }
   };
+  const EASIER = 1.25; // how much further the gold tweezers from the shop reach
   const REST_TO_GRAB = 0.08; // seconds of holding still over a hair after sliding onto it
 
   class Tweezers {
@@ -88,7 +89,7 @@
     find(point) {
       const { camera, brows } = this.game;
       const p = camera.toFace(point.x, point.y);
-      return brows.pick(p.x, p.y, this.feel.reach / camera.scale);
+      return brows.pick(p.x, p.y, (this.feel.reach * (Brow.shop.isOn('tweezers') ? EASIER : 1)) / camera.scale);
     }
 
     grab(hair) {
@@ -268,7 +269,7 @@
         x += this.kick.x;
         y += this.kick.y;
       }
-      Brow.toolArt.tweezers(ctx, x, y, this.feel.angle + lean, this.gap, this.shown);
+      Brow.toolArt.tweezers(ctx, x, y, this.feel.angle + lean, this.gap, this.shown, Brow.shop.isOn('tweezers'));
     }
   }
 

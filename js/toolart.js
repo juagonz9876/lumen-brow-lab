@@ -3,6 +3,7 @@
   'use strict';
   const { linear } = Brow.util;
   const LENGTH = 122;
+  const SHINE = [[0, '#ffe9a8'], [0.25, '#e8ab2e'], [0.45, '#fff6d2'], [0.7, '#dd9a1c'], [1, '#ffe08a']];
 
   /** One arm, running along +x from the tip. `side` is 1 or -1. */
   function arm(ctx, side, gap) {
@@ -16,8 +17,8 @@
     ctx.closePath();
   }
 
-  /** gap = how open the tips are, angle = direction of the handle. */
-  function tweezers(ctx, x, y, angle, gap, opacity) {
+  /** gap = how open the tips are, angle = direction of the handle. isGold = the pair from the shop. */
+  function tweezers(ctx, x, y, angle, gap, opacity, isGold) {
     ctx.save();
     ctx.globalAlpha = opacity;
     ctx.translate(x, y);
@@ -34,7 +35,7 @@
     ctx.rotate(angle);
     for (const side of [-1, 1]) {
       arm(ctx, side, gap);
-      ctx.fillStyle = linear(ctx, 0, -9, 0, 9, side < 0
+      ctx.fillStyle = isGold ? linear(ctx, 0, 0, LENGTH, side * 6, SHINE) : linear(ctx, 0, -9, 0, 9, side < 0
         ? [[0, '#fff1cd'], [0.45, '#e9c17c'], [1, '#b98842']]
         : [[0, '#c4934b'], [0.6, '#edc886'], [1, '#b17f39']]);
       ctx.fill();
@@ -42,10 +43,16 @@
       ctx.lineWidth = 0.8;
       ctx.stroke();
     }
-    ctx.fillStyle = linear(ctx, 0, -6, 0, 6, [[0, '#ffe3df'], [0.5, '#efaaa8'], [1, '#cb7a7d']]);
+    ctx.fillStyle = linear(ctx, 0, -6, 0, 6, isGold ? SHINE : [[0, '#ffe3df'], [0.5, '#efaaa8'], [1, '#cb7a7d']]);
     ctx.beginPath();
     ctx.ellipse(LENGTH - 4, 0, 13, 6, 0, 0, Math.PI * 2);
     ctx.fill();
+    if (isGold) {
+      ctx.fillStyle = '#fffaf0'; // a pearl
+      ctx.beginPath();
+      ctx.arc(LENGTH - 4, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -163,14 +170,16 @@
   }
 
   /** A little brow comb with a row of fine teeth. */
-  function comb(ctx, x, y, angle, opacity) {
+  function comb(ctx, x, y, angle, opacity, isWide) {
+    const teeth = isWide ? 15 : 10;
+    const more = (teeth - 10) * 4.4;
     withShadow(ctx, x, y, angle, opacity, (fill) => {
       ctx.beginPath();
-      for (let i = 0; i < 10; i++) ctx.rect(-6 + i * 4.4, -10, 1.9, 13);
+      for (let i = 0; i < teeth; i++) ctx.rect(-6 + i * 4.4, -10, 1.9, 13);
       fill('#c98a8c');
-      bar(ctx, -9, 4, 50, 4);
+      bar(ctx, -9, 4, 50 + more, 4);
       fill(linear(ctx, 0, -4, 0, 4, ROSE));
-      bar(ctx, 38, 4.6, 84, 4.6);
+      bar(ctx, 38 + more, 4.6, 84, 4.6);
       fill(linear(ctx, 0, -4.6, 0, 4.6, GOLD));
     });
   }

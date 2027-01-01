@@ -236,6 +236,9 @@
       camera.returnTo(place, 0.7);
       ui.setZoomed(place.view !== 'home');
     },
+    shopped() {
+      dirty = true; // new decor behind the card
+    },
     next() {
       reveal.close();
       audio.tap();

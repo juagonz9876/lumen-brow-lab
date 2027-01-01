@@ -45,5 +45,5 @@
   }
 
   refresh();
-  Brow.save = { get, set, count, update };
+  Brow.save = { get, set, count, update, refresh };
 })(window.Brow = window.Brow || {});

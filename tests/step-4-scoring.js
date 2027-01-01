@@ -323,7 +323,7 @@ async function layout(browser, sizes) {
       document.querySelector('#coins .total').textContent = 'Total 999999';
     });
     await g.wait(80);
-    const list = await boxes('#mirror, #stars, #words, #hintLine, #coins, #photoBtn, #keepBtn, #nextBtn');
+    const list = await boxes('#mirror, #stars, #words, #hintLine, #coins, #photoBtn, #keepBtn, #shopBtn, #nextBtn');
     const small = list.filter((b) => /Btn/.test(b.id) && (b.width < 44 || b.height < 44)).map((b) => `${b.id} small`);
     const spill = list.filter((b) => /Btn|words|hint|coins/.test(b.id) && b.spills).map((b) => `${b.id} spills`);
     const mirror = list.find((b) => b.id === 'mirror');

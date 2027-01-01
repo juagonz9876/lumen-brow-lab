@@ -18,7 +18,7 @@
       const { ctx } = this;
       const { camera, look, brows, effects, mood, tools } = game;
       const view = [camera.x, camera.y, camera.scale, camera.focusX, camera.focusY,
-        this.canvas.width, this.canvas.height, dpr, look.seed].join();
+        this.canvas.width, this.canvas.height, dpr, look.seed, Brow.shop.inUse()].join();
       // While zooming, every frame differs, so keeping pictures would be wasted work.
       const steady = view === this.lastView;
       this.lastView = view;
@@ -114,8 +114,10 @@
   function paintStill(ctx, game, dpr) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     Brow.studio.draw(ctx, game.camera);
+    Brow.decor.back(ctx, game.camera);
     game.camera.apply(ctx, dpr);
     Brow.face.drawStill(ctx, game.look, game.camera.scale);
+    Brow.decor.front(ctx, game.camera);
   }
 
   Brow.scene = { Scene };

@@ -24,6 +24,7 @@ node tests/tool-feel.js
 node tests/step-4-scoring.js
 node tests/touch-and-pencil.js
 node tests/clients-and-coins.js
+node tests/shop.js
 node tests/saves.js
 ```
 
@@ -38,6 +39,7 @@ Each check prints `ok` or `FAIL`. The last line shows the total.
 | `step-4-scoring.js` | Wishes, stars for made-up results, the reveal, the slider, Keep working, the saved picture, and sizes. Add `visits` or `scores` to run one half. Set `SHOTS` to a folder to save pictures |
 | `touch-and-pencil.js` | A finger the phone forgets to report, no page zoom, and tweezers, scissors and wax on pencil hairs with undo. It also shows that the version before had the first two problems |
 | `clients-and-coins.js` | The five clients and their turns, how long each one winces, pay and tips, two open tabs, damaged saves and blocked storage |
+| `shop.js` | Buying, turning items on and off, what each item does, two open tabs, damaged saves and sizes |
 | `helpers.js` | Shared by the newer tests |
 | `saves.js` | Saves made by every earlier version still open in the current one, start with 0 coins, and keep their coins if you go back |
 

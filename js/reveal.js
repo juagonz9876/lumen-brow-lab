@@ -18,7 +18,7 @@
   }
 
   class Reveal {
-    /** `on` holds what the buttons do: keep() and next(). */
+    /** `on` holds what happens on a choice: keep(), next() and shopped(). */
     constructor(game, on) {
       this.game = game;
       this.on = on;
@@ -29,6 +29,7 @@
       $('keepBtn').addEventListener('click', on.keep);
       $('nextBtn').addEventListener('click', on.next);
       $('closeSheetBtn').addEventListener('click', () => this.closeSheet());
+      this.shop = new Brow.shopView.ShopView(on.shopped);
       this.listen($('mirror'));
     }
 
@@ -72,14 +73,16 @@
       this.timers = [];
       this.result = this.before = this.after = this.picture = this.hold = null;
       this.closeSheet();
+      this.shop.close();
       $('reveal').hidden = true;
       document.body.classList.remove('is-revealing');
       for (const id of BEHIND) $(id).inert = false;
     }
 
-    /** The Escape key: closes the picture first, then the mirror. */
+    /** The Escape key: closes the shop or the picture first, then the mirror. */
     back() {
-      if ($('sheet').hidden) this.on.keep();
+      if (this.shop.isOpen) this.shop.close();
+      else if ($('sheet').hidden) this.on.keep();
       else this.closeSheet();
     }
 

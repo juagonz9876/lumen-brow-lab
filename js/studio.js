@@ -145,20 +145,26 @@
     return canvas;
   }
 
-  /** Draws the studio further away than the client, so it drifts less when zooming. */
-  function draw(ctx, camera) {
-    picture = picture || paint();
+  /** Where the room is on the screen for a view: its middle, and its scale. */
+  function place(camera, view) {
     const depth = 0.3;
     const home = camera.home;
-    const ratio = Math.pow(camera.scale / home.scale, depth);
+    const ratio = Math.pow(view.scale / home.scale, depth);
     const scale = Math.max(home.scale * ratio, camera.width / WIDTH, camera.height / HEIGHT);
     const spareX = (WIDTH * scale - camera.width) / 2;
     const spareY = (HEIGHT * scale - camera.height) / 2;
     const { clamp } = Brow.util;
-    const x = camera.focusX + clamp((home.x - camera.x) * scale * depth - home.x * scale, -spareX, spareX);
-    const y = camera.focusY + clamp((home.y - camera.y) * scale * depth - home.y * scale, -spareY, spareY);
+    const x = camera.focusX + clamp((home.x - view.x) * scale * depth - home.x * scale, -spareX, spareX);
+    const y = camera.focusY + clamp((home.y - view.y) * scale * depth - home.y * scale, -spareY, spareY);
+    return { x, y, scale };
+  }
+
+  /** Draws the studio further away than the client, so it drifts less when zooming. */
+  function draw(ctx, camera) {
+    picture = picture || paint();
+    const { x, y, scale } = place(camera, camera);
     ctx.drawImage(picture, x - WIDTH * scale / 2, y - HEIGHT * scale / 2, WIDTH * scale, HEIGHT * scale);
   }
 
-  Brow.studio = { draw };
+  Brow.studio = { draw, place };
 })(window.Brow = window.Brow || {});

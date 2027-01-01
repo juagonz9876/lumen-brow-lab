@@ -186,14 +186,17 @@ Update this section with every version.
 | Tool feel: wax, scissors, comb | `ddeceda` | Approved by the owner. It came from a tester's feedback. |
 | Step 4: scoring and reveal | `0c5ed01` | Approved by the owner after an iPhone test. |
 | Clearer Outline button | `6dd97a2` | Approved by the owner. Confirmed clear on an iPhone. |
-| Step 5A: clients and coins | This commit | The owner approved the plan first. |
+| Step 5A: clients and coins | `a3c496d` | Approved by the owner, with the new standing rules. |
+| Step 5B: the shop | This commit | The owner approved the plan first. |
 
-- Step 5 is two versions. 5A is clients, pain levels, coins and tips. 5B is the shop, and has not started. Step 6 has not started.
+- Step 5 was two versions: 5A for clients, pain levels, coins and tips, and 5B for the shop. Step 6 has not started.
 - The five clients are in `js/clients.js`: Clover, Maple, Wren, Pippin and Juniper. They take turns in that order, one for each kind of brow. Faces stay the same. Hairs grow differently on each turn.
 - Clients have a name and a wish, nothing more. Stories and personalities stay parked.
 - Pain levels are in `js/mood.js`: Clover and Maple calm, Wren and Pippin tender, Juniper extra tender. Only tweezers and wax cause a wince. Tools never wait for it. Extra tender looks sensitive, never really hurt: a longer wince with a closed mouth. No label, score penalty, timer or meter.
-- Coins are in `js/coins.js`: 10 for a client and 2 for each star, added at "Done". Keep working adds only the difference. Coins are never taken away. Untouched brows earn nothing.
-- Planned for 5B: fresh roses 20, gold tweezers 30, string lights 35, wide comb 40, blush curtains 45, quick wax 50. The shop opens from the stars card. Two taps to buy.
+- Coins are in `js/coins.js`: 10 for a client and 2 for each star, added at "Done". Keep working adds only the difference. Only the shop spends coins. Untouched brows earn nothing.
+- The shop is in `js/shop.js` and `js/shopview.js`, and opens from the stars card only. Fresh roses 20, gold tweezers 30, string lights 35, wide comb 40, blush curtains 45, quick wax 50. Two taps to buy, and a quick double tap never buys. One tap turns an item on or off. There are no refunds.
+- Tool upgrades: gold tweezers reach 1.25 times as far, the wide comb is 1.4 times as wide, and quick wax sets in 0.5 seconds. They never change the stars.
+- Decor is in `js/decor.js`. It is placed by the edges of the full view, so it fits every screen. It does not show in close-ups or in saved pictures.
 - All tools share one undo history, newest first. One stroke or one peel is one undo.
 - The brow pencil stops at 200 hairs per brow, with a kind message. Tweezers, scissors, wax and comb work on pencil hairs like on real ones. Removing some makes room for new ones.
 - One wax strip at a time, with no length limit. Pressing it before it sets pulls nothing.
@@ -212,7 +215,7 @@ Update this section with every version.
 - Offline play from the live site is not built. If the owner approves it, it is its own version.
 - The owner once saw a pinch-zoom problem on an iPhone. It went away. If it returns, ask what happened just before.
 - "Little Arch Studio" is a working title. The owner has not confirmed it.
-- Saved data is one localStorage entry, `little-arch-studio`. It holds `muted`, `coins` and `turn`. Always change it through `js/save.js`, which reads the newest save first, so two open tabs lose nothing. A bad number counts as 0. Never rename it without moving old saves across.
+- Saved data is one localStorage entry, `little-arch-studio`. It holds `muted`, `coins`, `turn` and `shop`. In `shop`, true means owned and on, and false means owned and off. Always change it through `js/save.js`, which reads the newest save first, so two open tabs lose nothing. A bad number counts as 0. Never rename it without moving old saves across.
 - Raise the `?v=` number in `index.html` with every version, so browsers do not mix old and new files.
 
 ### Legal and accessibility plan, not started

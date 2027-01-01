@@ -32,7 +32,8 @@ and open `http://<your computer's address>:8000` on the device.
 - **The wish:** each client asks for something, such as a soft natural arch. The dashed outline shows it. Tap the card to turn the outline on or off.
 - **Done:** see your stars and drag the slider to compare before and after. Then save the picture, keep working, or meet the next client.
 
-- **Coins:** each client you work on pays 10 coins, plus a tip of 2 for each star. Coins are added when you tap Done, and are never taken away. There is no real money in the game.
+- **Coins:** each client you work on pays 10 coins, plus a tip of 2 for each star. Coins are added when you tap Done, and only the shop spends them. There is no real money in the game.
+- **Shop:** tap Shop on the stars card. Tap an item, then tap again to buy it. After that, one tap turns it on or off. Tool upgrades make work easier, and decor shows in Full view. Nothing in the shop is needed for 5 stars.
 
 ### Where your coins are kept
 
@@ -71,6 +72,7 @@ Combing, time and undo never change the stars. Every client gives at least one s
 | `js/requests.js` | The wish of each client and its outline |
 | `js/scoring.js` | Turns the finished brows into stars |
 | `js/clients.js`, `js/coins.js` | The five clients and their turns, and pay and tips |
+| `js/shop.js`, `js/shopview.js`, `js/decor.js` | What the shop sells, its panel, and the studio decor |
 | `js/reveal.js`, `js/photo.js` | Stars, before and after slider, and the picture to save |
 | `js/looks.js`, `js/palette.js` | Face and eye shapes, and all colors |
 | `js/studio.js` | The studio background |

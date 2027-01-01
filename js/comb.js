@@ -4,6 +4,8 @@
   const { smooth, clamp } = Brow.util;
   const { StrokeTool, Heading, toSegment, turnTo } = Brow.stroke;
 
+  const WIDE = 1.4; // the wide comb from the shop
+
   /** A small lean of its own for every hair, always the same, so a combed brow looks natural. */
   function lean(hair) {
     const n = Math.abs(hair.x * 7.13 + hair.y * 3.77);
@@ -15,6 +17,10 @@
       super(game, { mouse: 20, pen: 15, touch: 26 });
       this.moving = new Map(); // hair -> { goal, speed }
       this.lifted = new Set(); // hairs drawn on their own, so the rest of the brow stays a picture
+    }
+
+    get wider() {
+      return Brow.shop.isOn('comb') ? WIDE : 1;
     }
 
     begin() {
@@ -124,7 +130,7 @@
     drawCursor(ctx) {
       if (this.shown < 0.02) return;
       this.drawRing(ctx);
-      Brow.toolArt.comb(ctx, this.tip.x, this.tip.y, this.angle, this.shown);
+      Brow.toolArt.comb(ctx, this.tip.x, this.tip.y, this.angle, this.shown, this.wider > 1);
     }
   }
 

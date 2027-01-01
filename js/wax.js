@@ -5,6 +5,7 @@
   const { StrokeTool, toSegment } = Brow.stroke;
   const { STATE } = Brow.hairs;
   const SET_TIME = 1; // seconds
+  const QUICK_TIME = 0.5; // with the quick wax from the shop
   const SPACING = 0.4; // share of the strip's half width between points, so long strips stay quick
   const LONGEST_CURL = 60; // face units that lift off before the strip comes away
   const PULL = { mouse: 84, pen: 80, touch: 96 }; // screen pixels to peel it off
@@ -213,7 +214,7 @@
       const { strip } = this;
       const setting = Boolean(strip) && strip.set < 1;
       if (setting) {
-        strip.set = Math.min(1, strip.set + dt / SET_TIME);
+        strip.set = Math.min(1, strip.set + dt / (Brow.shop.isOn('wax') ? QUICK_TIME : SET_TIME));
         if (strip.set >= 1) {
           const line = strip.lines[strip.lines.length - 1];
           const end = line[line.length - 1];

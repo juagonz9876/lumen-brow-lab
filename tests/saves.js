@@ -17,7 +17,8 @@ const VERSIONS = [
   { name: 'turning', commit: '75431e4', saves: true },
   { name: 'tool feel', commit: 'ddeceda', saves: true },
   { name: 'step 4', commit: '0c5ed01', saves: true },
-  { name: 'outline', commit: '6dd97a2', saves: true }
+  { name: 'outline', commit: '6dd97a2', saves: true },
+  { name: 'step 5A', commit: 'a3c496d', saves: true }
 ];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
 let passed = 0;
@@ -129,6 +130,26 @@ function serve() {
       check(!game.errors.length && await game.muted() === muted && await game.saved() === after, `${name}: ${word}, going back to that version keeps the coins`);
     }
   }
+
+  // Coins earned in step 5A can be spent in the current version, and going back loses nothing.
+  const before5B = path.join(folder, 'a3c496d');
+  const saver = await visit(before5B);
+  await serveOne(saver.page);
+  const earned = await saver.saved();
+  await saver.open(ROOT);
+  check(await saver.saved() === earned && await saver.client() === 'Maple' && await saver.runs(), 'step 5A: coins and the next client are kept, and opening changes nothing');
+  await saver.page.evaluate(() => Brow.save.set('coins', 25)); // made-up, enough for one item
+  await serveOne(saver.page);
+  await saver.page.click('#shopBtn');
+  await saver.page.click('.ware[data-id=roses] button');
+  await saver.page.waitForTimeout(400);
+  await saver.page.click('.ware[data-id=roses] button');
+  const spent = JSON.parse(await saver.saved());
+  check(spent.coins >= 17 && spent.coins < 25 && spent.shop.roses === true, `step 5A: those coins buy an item in the shop, ${spent.coins} left`);
+  await saver.open(before5B);
+  await serveOne(saver.page);
+  const back = JSON.parse(await saver.saved());
+  check(!saver.errors.length && back.coins > spent.coins && back.shop.roses === true, 'step 5A: going back to it keeps the coins and what was bought');
 
   const extra = await visit(null, '{"muted":true,"madeUpItem":120}');
   await extra.page.click('#muteBtn');
